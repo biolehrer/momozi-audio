@@ -1,2 +1,60 @@
 # momozi-audio
-Auidio files for the Momozi v2 app 
+
+Aussprache für die Lern-App Momozì 2: jedes HSK-Wort (Stufe 1–6) und jeder Lernsatz als eigene MP3-Datei, alle mit derselben Stimme.
+
+Die Dateien werden vorab erzeugt; in der App läuft keine KI. Die App lädt `index.json` und spielt die Dateien direkt von GitHub Pages:
+`https://biolehrer.github.io/momozi-audio/`
+
+## Inhalt
+
+| Pfad | Inhalt |
+|---|---|
+| `index.json` | Verzeichnis aller Dateien (Format unten) |
+| `hsk1/w/` … `hsk6/w/` | Wörter, je Wort eine Datei, abgelegt in der niedrigsten HSK-Stufe des Wortes |
+| `extra/w/` | Zusatzwörter der Lektionen, die in keiner HSK-Liste stehen (Namen, Orte) |
+| `hsk1/s/` | Lernsätze, je Satz eine durchgehend gesprochene Datei (nicht zusammengesetzt) |
+| `pipeline/` | Skripte, mit denen alles erzeugt und geprüft wurde |
+
+Format: MP3, mono, 64 kbit/s, 24 kHz, Lautstärke angeglichen, 100 ms Stille vorn und hinten.
+
+## index.json
+
+```json
+{
+  "version": "2026-11-28.1",
+  "voice":  { "name": "zf_001", "model": "Kokoro v1.1-zh", "license": "Apache 2.0", "url": "https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh" },
+  "voices": { "zf_092": { "name": "zf_092", "model": "Kokoro v1.1-zh", "license": "Apache 2.0", "url": "…" } },
+  "words":  { "你好|ni3 hao3": { "f": "hsk1/w/4f60-597d_ni3hao3.mp3", "d": 640 } },
+  "sentences": { "h1-l03-s02": { "f": "hsk1/s/h1-l03-s02.mp3", "p": "ni2 hao3 , wo3/jiao4/Ma3 ke4 .", "d": 1830, "t": [[100,520],[600,760]] } }
+}
+```
+
+- `words`: Schlüssel = Zeichen|Zahlen-Pinyin (klein, ü als v, neutraler Ton 5). `f` = Datei, `d` = Dauer in ms, `v` nur, wenn eine Ausweichstimme aus `voices` spricht.
+- `sentences`: Schlüssel = Satz-ID aus `content/hsk1/sentences.json` der App. `p` = genau der `spoken`-Text, aus dem die Datei erzeugt wurde (passt er nicht mehr zum Satz, gilt die Datei als veraltet). `t` = Start und Ende jedes Wortes in ms.
+
+## Wie die Dateien entstehen
+
+1. Die Aussprache kommt nicht aus einer automatischen Umschrift, sondern aus dem geprüften Pinyin der Wortlisten und Sätze. Daraus wird die Lautschrift für Kokoro direkt gebaut. Bei Sätzen steht der Tonwechsel (3. Ton, 一, 不, neutrale Töne) schon so im Pinyin, wie gesprochen wird; die Pipeline ändert daran nichts.
+2. Vor jedes Wort und jeden Satz kommt ein kurzer Anlauf, der an der von Kokoro gemeldeten Lautgrenze wieder abgeschnitten wird. So entfällt der Vorlaut, den das Modell sonst vor den ersten Laut setzt.
+3. Jede Datei wird nach der MP3-Umwandlung von einer Spracherkennung (SenseVoice) gegengehört. Wird ein Wort nicht sicher erkannt, probiert die Pipeline nacheinander anderes Tempo, einen kurzen Satzrahmen und zuletzt eine Ausweichstimme, und nimmt die am besten erkannte Fassung. Danach hört Whisper alle Wörter ein zweites Mal.
+4. Was keine der beiden Erkennungen sicher hört, steht in einer Liste zum Nachhören von Hand.
+
+Neu erzeugen (Python 3.12, CPU genügt):
+
+```
+cd pipeline
+pip install -r requirements.txt
+# SenseVoice: sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17 (GitHub-Release von k2-fsa/sherpa-onnx) nach models/sv
+python build_words.py --voice zf_001 --out out --shard 0/4             # je Shard ein Prozess (0/4 … 3/4)
+python build_words.py --voice zf_001 --out out --words extra_levels.json
+python build_sentences.py --voice zf_001 --out out <momozi-v2>/content/hsk1/sentences.json
+python pruefe_whisper.py --out out && python pruefe_whisper.py --out out --bericht
+python build_index.py --out out --repo ..
+```
+
+Sätze werden nur neu erzeugt, wenn sich ihr `spoken`-Text geändert hat.
+
+## Lizenz und Nennung
+
+Stimme: [Kokoro-82M v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) von hexgrad, Apache-Lizenz 2.0. Hauptstimme `zf_001`; einige wenige Wörter mit den Ausweichstimmen, die in `index.json` unter `voices` stehen.
+Die Skripte in `pipeline/` stehen ebenfalls unter Apache 2.0.
