@@ -42,6 +42,11 @@ Für alle einsilbigen Wörter der Hauptstimme mit Ton 1–4 zusätzlich:
 
 4 ms ein-, 40 ms ausblenden · ein fester Lautstärkefaktor auf RMS 0,11 (Spitze ≤ 0,95) · 100 ms Stille vorn und hinten · 16 Bit · MP3 mono 24 kHz, 64 kbit/s konstant, LAME-Qualität 2 (lameenc).
 
+## Dateinamen und Ersetzen
+
+- Jede Datei heißt `<name>.<8 Zeichen SHA-1 des Inhalts>.mp3` (seit 29.11.2026). Die App speichert MP3s dauerhaft (CacheFirst) und erkennt neue Aufnahmen nur am neuen Namen.
+- Ersetzte Dateien bleiben 30 Tage liegen (`veraltet.json`), weil die App den Index nur beim Start lädt und bei langsamem Netz einen gespeicherten älteren nimmt. `build_index.py` erledigt beides.
+
 ## Neue Wörter nachliefern
 
 1. Wort mit Pinyin in `pipeline/extra_levels.json` (oder HSK-Liste) eintragen.
