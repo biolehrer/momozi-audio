@@ -14,6 +14,7 @@ Die Dateien werden vorab erzeugt; in der App läuft keine KI. Die App lädt `ind
 | `extra/w/` | Zusatzwörter der Lektionen, die in keiner HSK-Liste stehen (Namen, Orte) |
 | `hsk1/s/` | Lernsätze, je Satz eine durchgehend gesprochene Datei (nicht zusammengesetzt) |
 | `pipeline/` | Skripte, mit denen alles erzeugt und geprüft wurde |
+| `VERFAHREN.md` | Wie und warum jede Datei so erzeugt wird (für neue Wörter und eine spätere zweite Stimme) |
 
 Format: MP3, mono, 64 kbit/s, 24 kHz, Lautstärke angeglichen, 100 ms Stille vorn und hinten.
 
