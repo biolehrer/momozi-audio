@@ -148,10 +148,20 @@ def closure_onset(audio: np.ndarray, guess: int) -> int:
     return lo + m * step if voiced and db[k0] - db[m] >= 12 else guess
 
 
-def synthesize(model, pack, ps: str, speed: float):
-    """Wort mit Anlauf erzeugen und an den von Kokoro gelieferten Lautgrenzen schneiden."""
+def synthesize(model, pack, ps: str, speed: float, stretch: float = 1.0):
+    """Wort mit Anlauf erzeugen und an den von Kokoro gelieferten Lautgrenzen schneiden.
+
+    stretch > 1: Auslaut des Wortes (alles außer Anlaut-Konsonanten) im Modell selbst langsamer sprechen lassen
+    (Kokoro nimmt ein Tempo je Laut). So wird die Silbe länger, ohne Nachbearbeitung; n/ng/i am Ende bleiben erhalten."""
     full = LEAD + ps + TAIL
-    out = model(full, pack[len(full) - 1], speed, return_output=True)
+    sp = speed
+    if stretch != 1.0:
+        import torch
+        sp = torch.full((1, len(full) + 2), float(speed))
+        for i, ch in enumerate(ps):
+            if ch not in INITIALS:
+                sp[0, 1 + len(LEAD) + i] = speed / stretch
+    out = model(full, pack[len(full) - 1], sp, return_output=True)
     audio = out.audio.numpy()
     dur = out.pred_dur.numpy()
     if len(dur) != len(full) + 2:  # Start- und End-Token

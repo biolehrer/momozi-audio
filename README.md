@@ -36,8 +36,9 @@ Format: MP3, mono, 64 kbit/s, 24 kHz, Lautstärke angeglichen, 100 ms Stille vor
 
 1. Die Aussprache kommt nicht aus einer automatischen Umschrift, sondern aus dem geprüften Pinyin der Wortlisten und Sätze. Daraus wird die Lautschrift für Kokoro direkt gebaut. Bei Sätzen steht der Tonwechsel (3. Ton, 一, 不, neutrale Töne) schon so im Pinyin, wie gesprochen wird; die Pipeline ändert daran nichts.
 2. Vor jedes Wort und jeden Satz kommt ein kurzer Anlauf, der an der von Kokoro gemeldeten Lautgrenze wieder abgeschnitten wird. So entfällt der Vorlaut, den das Modell sonst vor den ersten Laut setzt.
-3. Jede Datei wird nach der MP3-Umwandlung von einer Spracherkennung (SenseVoice) gegengehört. Wird ein Wort nicht sicher erkannt, probiert die Pipeline nacheinander anderes Tempo, einen kurzen Satzrahmen und zuletzt eine Ausweichstimme, und nimmt die am besten erkannte Fassung. Danach hört Whisper alle Wörter ein zweites Mal.
-4. Was keine der beiden Erkennungen sicher hört, steht in einer Liste zum Nachhören von Hand.
+3. Wörter: Die KI spricht jedes Wort im Rahmen „念 …“ („lies: …“), Tempo 0,8; das 念 wird an der Lautgrenze abgeschnitten. Einsilber spricht sie zusätzlich mit doppelt so langem Vokalteil (der Anfangskonsonant bleibt normal), damit der Ton hörbar Zeit hat. Die Tonhöhe wird nicht nachträglich verändert.
+4. Jede Datei wird nach der MP3-Umwandlung von einer Spracherkennung (SenseVoice) gegengehört. Wird ein Wort nicht sicher erkannt, probiert die Pipeline nacheinander anderes Tempo, einen kurzen Satzrahmen und zuletzt eine Ausweichstimme, und nimmt die am besten erkannte Fassung. Danach hört Whisper alle Wörter ein zweites Mal.
+5. Was keine der beiden Erkennungen sicher hört, steht in einer Liste zum Nachhören von Hand.
 
 Neu erzeugen (Python 3.12, CPU genügt):
 
@@ -47,6 +48,7 @@ pip install -r requirements.txt
 # SenseVoice: sherpa-onnx-sense-voice-zh-en-ja-ko-yue-int8-2024-07-17 (GitHub-Release von k2-fsa/sherpa-onnx) nach models/sv
 python build_words.py --voice zf_001 --out out --shard 0/4             # je Shard ein Prozess (0/4 … 3/4)
 python build_words.py --voice zf_001 --out out --words extra_levels.json
+python build_einsilber.py --fest --in out --out out_einsilber --shard 0/4   # Einsilber gedehnt (0/4 … 3/4); Ergebnis über out legen
 python build_sentences.py --voice zf_001 --out out <momozi-v2>/content/hsk1/sentences.json
 python pruefe_whisper.py --out out && python pruefe_whisper.py --out out --bericht
 python build_index.py --out out --repo ..
