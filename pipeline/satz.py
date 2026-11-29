@@ -36,7 +36,7 @@ def sentence_phonemes(spec: str):
     return ps.strip(), spans
 
 
-def synthesize_sentence(model, pack, spec: str, speed=0.9, lead=True):
+def synthesize_sentence(model, pack, spec: str, speed=0.9, lead=True, post_ms=None):
     """-> (Audio, Wortzeiten in Sekunden [(von, bis)])
 
     lead: wie bei den Wörtern ein Komma als Anlauf davor sprechen lassen und genau am ersten Laut schneiden.
@@ -61,6 +61,10 @@ def synthesize_sentence(model, pack, spec: str, speed=0.9, lead=True):
         if ps[0] not in K.INITIALS:
             n = min(len(audio), int(K.SAMPLE_RATE * K.SOFT_ONSET_MS / 1000))
             audio[:n] *= 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, n))
+    if post_ms is not None:  # nach dem letzten Laut (vor dem Schlusszeichen) abschneiden: kein Nachhauchen
+        last = len(full.rstrip(' ,.?!:;'))
+        audio = audio[: max(0, step(last) - a) + int(K.SAMPLE_RATE * post_ms / 1000)].copy()
+        n = min(len(audio), int(K.SAMPLE_RATE * 0.04)); audio[len(audio) - n:] *= np.linspace(1, 0, n)
     t = lambda i: max(0, (step(i) - a) / K.SAMPLE_RATE)
     o = len(pre)
     return audio, [(round(t(x + o), 3), round(t(y + o), 3)) for x, y in spans]

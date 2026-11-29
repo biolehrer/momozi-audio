@@ -1,0 +1,58 @@
+# Wie die Aufnahmen entstehen (Verfahren, Stand 29.11.2026)
+
+Diese Datei hält fest, **wie** jede Datei erzeugt wurde und **warum**, damit neue Wörter später genauso klingen und eine zweite Stimme auf demselben Weg entstehen kann. Alle Entscheidungen beruhen auf Hörvergleichen mit dem Projektinhaber (drei Blindtests und zwei Vorher-nachher-Proben) und auf Messungen.
+
+## Grundsätze
+
+- **Eine KI-Stimme für alles** (Kokoro v1.1-zh, `zf_001`), keine echten Aufnahmen beigemischt. Lieber viel Feinschliff an der KI-Stimme als ein Klangbruch zwischen Stimmen.
+- **Aussprache aus geprüftem Pinyin**, nicht aus einer automatischen Umschrift: `ki_aussprache.pinyin_to_phonemes` baut die Kokoro-Lautschrift direkt aus Zahlen-Pinyin. Bei Sätzen steht der Tonwechsel (3. Ton, 一, 不, neutrale Töne) schon so im `spoken`-Text, wie gesprochen wird; die Pipeline ändert daran nichts.
+- **Keine Nachbearbeitung der Tonhöhe.** Nachträglich geformte Tonverläufe (PSOLA, `tonform.reshape`) klangen künstlich und rauschend (人 „verzweifelt“) und wurden verworfen. Alles, was den Klang ändert, geschieht im Modell selbst: Rahmen, Tempo, Tempo je Laut.
+- **Keine Klangfilter:** kein EQ, Hall, Kompressor, Resampling. Gemessen ohne Nutzen.
+- **Jede Datei wird nach der MP3-Umwandlung gegengehört** (SenseVoice, `asr.py`). Bewertet werden genau die Bytes, die gespeichert werden.
+
+## Wörter (`build_words.py`)
+
+1. **Rahmen „念 …“** (Lautschrift von `nian4` vor dem Wort): Die KI liest das Wort wie eine Lehrerin vor. Allein gesprochen klingen Einsilber bei Kokoro gehetzt und abgehackt. Das 念 wird an der von Kokoro gemeldeten Lautgrenze abgeschnitten.
+2. **Tempo 0,8**, Ausklang **260 ms** nach dem letzten Laut, dann Schnitt.
+3. Gelingt das nicht sicher (SenseVoice hört das Wort nicht genau oder nicht mit richtigem Ton), probiert die Pipeline der Reihe nach: 念 mit 0,85/220 ms und 0,9/200 ms → Komma/„…“/„;“ als Anlauf mit 0,8–1,1 → Satzrahmen (我说, 这是, das Wort doppelt) → zuletzt Ausweichstimmen (`zf_092`, `zm_009`, `zf_007`; in `index.json` unter `voices`).
+4. **Schnitt am Wortanfang:** Reibelaute (f s sh x c ch q z zh j h) 2 ms vor Einsetzen des Rauschens; b p d t g k im Verschluss; sonst 10 ms vor der Lautgrenze; ohne Anfangskonsonant zusätzlich 25 ms weich einblenden.
+
+## Einsilber (`build_einsilber.py --fest`)
+
+Für alle einsilbigen Wörter der Hauptstimme mit Ton 1–4 zusätzlich:
+
+- **Vokalteil gedehnt im Modell:** Kokoro nimmt ein Tempo je Laut (`speed` als Tensor). Nur die Laute nach dem Anfangskonsonanten (Vokal, Nasal, Tonzeichen) bekommen Tempo/2 („Dehnung 2,0“), der Konsonant bleibt normal. Dadurch hat der Ton Zeit, hörbar zu werden; KI-Einsilber hatten vorher einen etwa halb so langen Silbenkern wie eine echte Sprecherin (0,15 s statt 0,28–0,38 s).
+  Ganze Silben zu dehnen (auch den Konsonanten) zerstört das Wort.
+- **Feste Reihenfolge:** 念/0,8/Dehnung 2,0 → 念/0,85/2,0 → 念/0,8/1,5 → 念/0,85/1,5. Es gilt die erste Fassung, die SenseVoice sicher hört, sonst bleibt die Datei aus `build_words.py`.
+- Ergebnis 29.11.2026: 663 voll gedehnt, 204 mit 1,5, 155 unverändert (von 1022).
+- **Ausnahme 人 (ren2):** Gedehnt verwäscht das n am Ende und klingt klagend. 人 behält die Fassung des alten Verfahrens (Komma-Anlauf, Tempo 0,9). Bei neuen Wörtern mit Nasal am Ende (-n, -ng) die gedehnte Fassung besonders kritisch anhören.
+- Eine automatische Auswahl nach gemessenem Tonverlauf (Abstand zum Medianverlauf einer echten Sprecherin, `tonform.TEMPLATE`, ohne `--fest`) widersprach dem Gehör: Sie bestrafte gerade die gedehnten 4. Töne. Sie bleibt nur als Messwert im Protokoll.
+
+## Sätze (`build_sentences.py`)
+
+- Je Satz **eine durchgehend gesprochene Datei**, nie aus Wörtern zusammengesetzt.
+- **Komma als Anlauf**, Schnitt genau am ersten Laut (sonst setzt Kokoro einen Vorlaut, gehört als 一/你/不).
+- **Tempo 0,85** (ruhiger klang natürlicher, Hörprobe 29.11.2026), dann 0,8/0,9/0,95 und ohne Anlauf als Ausweichfassungen.
+- **Schnitt 260 ms nach dem letzten Laut** (vor dem Schlusszeichen), 40 ms ausblenden.
+- **Keine Dehnung**, auch nicht der letzten Silbe: Schon ×1,15 erzeugt ein Nachhauchen, das SenseVoice als zusätzliches 我/了/哦 hört.
+- Prüfung: SenseVoice-Text gleich dem Satz (2) oder gleiche Silben mit gleichen Tönen nach pypinyin (1), Füllsilben am Ende und 儿 ignoriert. Was nicht passt, steht in `sentences-kontrolle.tsv` zum Nachhören.
+- `p` in `index.json` = genau der `spoken`-Text; ändert er sich in der App, wird nur dieser Satz neu erzeugt.
+
+## Gemeinsame Nachbearbeitung (alle Dateien, `ki_aussprache.tidy` / `to_mp3`)
+
+4 ms ein-, 40 ms ausblenden · ein fester Lautstärkefaktor auf RMS 0,11 (Spitze ≤ 0,95) · 100 ms Stille vorn und hinten · 16 Bit · MP3 mono 24 kHz, 64 kbit/s konstant, LAME-Qualität 2 (lameenc).
+
+## Neue Wörter nachliefern
+
+1. Wort mit Pinyin in `pipeline/extra_levels.json` (oder HSK-Liste) eintragen.
+2. `python build_words.py --voice zf_001 --out out --words extra_levels.json`
+3. Ist es ein Einsilber: `python build_einsilber.py --fest --in out --out out_einsilber` und die Datei aus `out_einsilber` übernehmen.
+4. `python build_index.py --out <ordner> --repo ..` – bestehende Einträge bleiben erhalten.
+5. Neue Sätze: `python build_sentences.py --voice zf_001 --out out <momozi-v2>/content/hsk1/sentences.json` (erzeugt nur geänderte/neue).
+
+## Zweite Stimme (später, z. B. männlich)
+
+- Kandidat bisher `zm_009`. Vorher wie bei `zf_001` einen Blindtest mit einigen Wörtern und Sätzen machen.
+- Werte, die stimmabhängig sein können und neu geprüft werden müssen: Tempo (Männerstimmen sprechen bei Kokoro oft anders schnell), Dehnungsfaktor der Einsilber, Ausklang. Die Reihenfolge der Versuche und die Prüfung bleiben gleich.
+- `tonform.py`/`build_einsilber.py` (ohne `--fest`) messen mit einer mittleren Tonhöhe der Stimme (`REF_HZ` = 235,8 Hz für `zf_001`); für eine andere Stimme neu bestimmen.
+- Ablage dann z. B. unter `m/` mit eigenem Index-Eintrag, damit die App umschalten kann.
