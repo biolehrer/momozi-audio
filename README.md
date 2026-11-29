@@ -30,6 +30,7 @@ Format: MP3, mono, 64 kbit/s, 24 kHz, Lautstärke angeglichen, 100 ms Stille vor
 }
 ```
 
+- Dateinamen enthalten einen kurzen Inhalts-Hash (`….1a2b3c4d.mp3`). Ändert sich eine Aufnahme, ändert sich ihr Name; die App kann MP3s deshalb dauerhaft zwischenspeichern.
 - `words`: Schlüssel = Zeichen|Zahlen-Pinyin (klein, ü als v, neutraler Ton 5). `f` = Datei, `d` = Dauer in ms, `v` nur, wenn eine Ausweichstimme aus `voices` spricht.
 - `sentences`: Schlüssel = Satz-ID aus `content/hsk1/sentences.json` der App. `p` = genau der `spoken`-Text, aus dem die Datei erzeugt wurde (passt er nicht mehr zum Satz, gilt die Datei als veraltet). `t` = Start und Ende jedes Wortes in ms.
 
