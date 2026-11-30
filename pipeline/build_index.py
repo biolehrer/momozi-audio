@@ -55,7 +55,7 @@ def main():
             (repo / f).parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(out / s['f'], repo / f)
             old = idx['sentences'].get(s['id'], {}).get('f')
             if old and old != f: stale.setdefault(old, today)
-            idx['sentences'][s['id']] = {'f': f, 'p': s['p'], 'd': s['d'], 't': s['t']}
+            idx['sentences'][s['id']] = {'f': f, 'p': s['p'], 'd': s['d'], 't': s['t'], **({'v': s['v']} if s.get('v') else {})}
     # Silbentabelle (Pinyin-Bereich): eigene Dateien aus build_silben.py, sonst Verweis auf den passenden Einsilber
     syl = idx.get('syllables', {})
     sp2 = out / 'syllables.jsonl'
@@ -79,6 +79,7 @@ def main():
                 if s_ and not s_.startswith('#') and k in have:
                     w = idx['words'][have[k]]; syl[k] = {'f': w['f'], 'd': w['d'], 'w': have[k]}
     used |= {e['v'] for e in idx['words'].values() if 'v' in e}
+    used |= {e['v'] for e in idx['sentences'].values() if 'v' in e}
     idx = {'version': a.version, 'voice': {'name': a.voice, **VOICE}, 'voices': {v: {'name': v, **VOICE} for v in sorted(used)},
            'words': dict(sorted(idx['words'].items())), 'sentences': dict(sorted(idx['sentences'].items()))}
     if syl:

@@ -69,6 +69,10 @@ Alle 410 Silben aus `pipeline/silben-tabelle.txt` (wie in der App, ohne m, n, ng
 - Prüfung: SenseVoice-Text gleich dem Satz (2) oder gleiche Silben mit gleichen Tönen nach pypinyin (1), Füllsilben am Ende und 儿 ignoriert. Was nicht passt, steht in `sentences-kontrolle.tsv` zum Nachhören.
 - `p` in `index.json` = genau der `spoken`-Text; ändert er sich in der App, wird nur dieser Satz neu erzeugt.
 
+## Gespräche und Podcasts (`build_sentences.py`)
+
+Je Zeile eine Satzdatei wie bei den Lernsätzen. Frauenrollen (Lena, Xinyi) spricht die Hauptstimme zf_001, Männerrollen spricht **zm_013**. Bio hat sie am 30.11.2026 aus sechs Kandidaten gewählt („klingt am wenigsten nach KI“); zm_009 war ihm zu behaucht (Messung `eval/maenner.py`: Harmonie-Rausch-Verhältnis 8,8 dB gegenüber 14,6 bei zf_001, zm_013 11,7). Die Zeilen werden nach Stimme getrennt erzeugt (`--voice`), im Index steht bei den Männerzeilen `v`. Ausweichstimmen für Wörter der Männerstimme sind nur Männerstimmen (`OTHER_M` in `build_words.py`).
+
 ## Gemeinsame Nachbearbeitung (alle Dateien, `ki_aussprache.tidy` / `to_mp3`)
 
 4 ms ein-, 40 ms ausblenden · ein fester Lautstärkefaktor auf RMS 0,11 (Spitze ≤ 0,95) · 100 ms Stille vorn und hinten · 16 Bit · MP3 mono 24 kHz, 64 kbit/s konstant, LAME-Qualität 2 (lameenc).
