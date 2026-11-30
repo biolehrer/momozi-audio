@@ -40,6 +40,16 @@ Danach, für alle Einsilber außer 人, eine Auswahl nach gemessenem Ton (Hörpr
 - Ergebnis: 2./4. Ton 475 Wörter, 1./3. Ton 124 Wörter (fast alle 3. Ton) geändert.
 - Offen: Silben ohne Anfangskonsonanten (w, y, reine Vokale, z. B. 我) profitieren weniger und bekommen einen eigenen Durchgang.
 
+## Deutlicherer Tonverlauf bei Mehrsilbern (`build_mehrsilber.py`, `tonmass.py`)
+
+Für alle Mehrsilber der Hauptstimme aus dem 念-Rahmen (Hörprobe 30.11.2026, freigegeben):
+
+- **Tonmaß je Silbe:** Kokoro meldet die Lautgrenzen (`ki_aussprache.LAST_SYLLABLES`), daraus der Tonverlauf jeder Silbe. Gewertet werden Silben im 2. und 4. Ton sowie ein 3. Ton am Wortende (mit Anstieg, wie bei den Einsilbern); 1. Ton, neutraler Ton und 3. Ton mitten im Wort (Halbton) nicht.
+- **Fassungen:** 念/说/读 × Tempo 0,8/0,85 × Dehnung 1,0/1,15/1,3 (11 Kombinationen). Ersetzt wird nur, wenn eine sicher gehörte Fassung mindestens 0,3 besser ist als 念/0,8 ohne Dehnung.
+- **Keine Dehnung bei Wörtern, die auf -uo, -o oder -e enden** (`--ohne-dehnung`): Gedehnt hängt Kokoro dort einen Nachlaut an (中国, 苹果 klangen wie „guoa“).
+- Anlaut-Schutz wie bei den Einsilbern.
+- Ergebnis: 1.372 von 3.264 Mehrsilbern geändert.
+
 ## Sätze (`build_sentences.py`)
 
 - Je Satz **eine durchgehend gesprochene Datei**, nie aus Wörtern zusammengesetzt.
