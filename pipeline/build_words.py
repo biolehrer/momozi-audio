@@ -18,6 +18,7 @@ from asr import SenseVoice
 from kokoro import KModel, KPipeline
 
 OTHER = ('zf_092', 'zm_009', 'zf_007')
+OTHER_M = ('zm_096', 'zm_011', 'zm_033')  # Ausweich für die Männerstimme: nur Männerstimmen (Hörvergleich 30.11.)
 # Trägersatz „念 …“ (lies …): das Wort wird als Satzende gesprochen und an der Wortgrenze herausgeschnitten.
 # Blindtest 28.11.2026: klar bevorzugt vor dem alleinstehenden Wort (ruhiger, natürlicherer Ton); Tempo 0,8 am liebsten.
 CARRIER = ['nian4']
@@ -41,7 +42,7 @@ def main():
     log = out / ('words.jsonl' if sn == 1 else f'words.{si}.jsonl')
     done = {json.loads(l)['k'] for p in out.glob('words*.jsonl') for l in open(p, encoding='utf8')}
     model = KModel(repo_id=K.REPO_ID).eval(); pipe = KPipeline(lang_code='z', repo_id=K.REPO_ID, model=model)
-    others = [v for v in OTHER if v != a.voice]
+    others = [v for v in (OTHER_M if a.voice.startswith('zm') else OTHER) if v != a.voice]
     packs = {v: pipe.load_voice(v) for v in (a.voice, *others)}
     sv = SenseVoice()
     todo = [k for j, k in enumerate(words) if j % sn == si and k not in done][: a.limit]
