@@ -28,6 +28,18 @@ Für alle einsilbigen Wörter der Hauptstimme mit Ton 1–4 zusätzlich:
 - **Ausnahme 人 (ren2):** Gedehnt verwäscht das n am Ende und klingt klagend. 人 behält die Fassung des alten Verfahrens (Komma-Anlauf, Tempo 0,9). Bei neuen Wörtern mit Nasal am Ende (-n, -ng) die gedehnte Fassung besonders kritisch anhören.
 - Eine automatische Auswahl nach gemessenem Tonverlauf (Abstand zum Medianverlauf einer echten Sprecherin, `tonform.TEMPLATE`, ohne `--fest`) widersprach dem Gehör: Sie bestrafte gerade die gedehnten 4. Töne. Sie bleibt nur als Messwert im Protokoll.
 
+## Deutlicherer Tonverlauf bei Einsilbern (`build_ton.py`)
+
+Danach, für alle Einsilber außer 人, eine Auswahl nach gemessenem Ton (Hörproben 29./30.11.2026, vom Projektinhaber freigegeben):
+
+- **Fassungen:** Rahmen 念 nian4 / 说 shuo1 / 读 du2 / 写 xie3 × Tempo 0,8/0,85 × Dehnung 1,3/1,5/1,7/2,0. Jede Fassung muss von SenseVoice sicher gehört werden.
+- **Tonmaß** (Halbtöne, Tonhöhe über die Silbe): 2. Ton = Ende − Tiefpunkt; 4. Ton = Hochpunkt − Ende; 1. Ton = −(Spanne) − |Ende − Anfang|; 3. Ton = Anstieg nach dem Tiefpunkt + min(Abfall davor, 2), nur wenn der Anstieg ≥ 1,5 ist (sonst klingt er wie ein 4. Ton).
+- Genommen wird die Fassung mit dem besten Maß, wenn sie mindestens 0,5 besser ist als die bisherige. Sprünge über 2,5 Halbtöne zwischen Messpunkten gelten als Messfehler.
+- 3. Ton nur mit Dehnung ≥ 1,5 (kürzere ließen das Ende abbrechen, z. B. 水, 很). 1. Ton nie kürzer als die bisherige Datei.
+- **Anlaut-Schutz:** Bei stimmlosem Anfang (f s sh x c ch q z zh j h p t k) wird eine Fassung verworfen, deren Reibelaut mehr als 3 dB leiser ist als bisher (sonst verschwindet z. B. das h). Das h ist bei Kokoro ohnehin leise; lauter wird es als k gehört.
+- Ergebnis: 2./4. Ton 475 Wörter, 1./3. Ton 124 Wörter (fast alle 3. Ton) geändert.
+- Offen: Silben ohne Anfangskonsonanten (w, y, reine Vokale, z. B. 我) profitieren weniger und bekommen einen eigenen Durchgang.
+
 ## Sätze (`build_sentences.py`)
 
 - Je Satz **eine durchgehend gesprochene Datei**, nie aus Wörtern zusammengesetzt.
