@@ -177,6 +177,14 @@ def synthesize(model, pack, ps: str, speed: float, stretch: float = 1.0):
             a = closure_onset(audio, a)
     b = min(len(audio), end + int(SAMPLE_RATE * POST_MS / 1000))
     seg = audio[a:b].copy()
+    # Silbengrenzen (Samples ab Schnittbeginn) für die Tonmessung je Silbe: eine Silbe endet nach ihrer Tonziffer
+    global LAST_SYLLABLES
+    LAST_SYLLABLES, s0 = [], 0
+    for i, ch in enumerate(ps):
+        if ch.isdigit():
+            x = SAMPLES_PER_STEP * (int(dur[: 1 + len(LEAD) + s0].sum()) - OFFSET_STEPS) - a
+            y = SAMPLES_PER_STEP * (int(dur[: 1 + len(LEAD) + i + 1].sum()) - OFFSET_STEPS) - a
+            LAST_SYLLABLES.append((max(0, x), max(0, y), ps[s0:i + 1])); s0 = i + 1
     if ps[0] not in INITIALS:  # kein Anlaut: weich einsetzen wie gesprochen
         n = min(len(seg), int(SAMPLE_RATE * SOFT_ONSET_MS / 1000))
         seg[:n] *= 0.5 - 0.5 * np.cos(np.linspace(0, np.pi, n))
