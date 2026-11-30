@@ -68,7 +68,7 @@ def main():
             (repo / f).parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(out / s['f'], repo / f)
             old = syl.get(s['k'], {}).get('f')
             if old and old != f and 'w' not in syl[s['k']]: stale.setdefault(old, today)
-            syl[s['k']] = {'f': f, 'd': s['d']}
+            syl[s['k']] = {'f': f, 'd': s['d'], **({'q': s['q']} if 'q' in s else {})}
     lst = repo / 'pipeline' / 'silben-tabelle.txt'
     if lst.exists():
         from build_silben import existing
