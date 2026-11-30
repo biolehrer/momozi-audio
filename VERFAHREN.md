@@ -38,7 +38,7 @@ Danach, für alle Einsilber außer 人, eine Auswahl nach gemessenem Ton (Hörpr
 - 3. Ton nur mit Dehnung ≥ 1,5 (kürzere ließen das Ende abbrechen, z. B. 水, 很). 1. Ton nie kürzer als die bisherige Datei.
 - **Anlaut-Schutz:** Bei stimmlosem Anfang (f s sh x c ch q z zh j h p t k) wird eine Fassung verworfen, deren Reibelaut mehr als 3 dB leiser ist als bisher (sonst verschwindet z. B. das h). Das h ist bei Kokoro ohnehin leise; lauter wird es als k gehört.
 - Ergebnis: 2./4. Ton 475 Wörter, 1./3. Ton 124 Wörter (fast alle 3. Ton) geändert.
-- Offen: Silben ohne Anfangskonsonanten (w, y, reine Vokale, z. B. 我) profitieren weniger und bekommen einen eigenen Durchgang.
+- **Silben ohne Anfangskonsonanten** (w, y, reine Vokale, `--vokal --nurton`): Wird hier der Vokal gedehnt, zieht er sich in ein „a“ (我 klang wie „woa“). Deshalb wird nur die Tonziffer gedehnt (Dehnung 2,5), der Vokal bleibt im normalen Tempo. Feste Reihenfolge nach Hörprobe vom 30.11.2026 (我, Fassung B): 跟 gen1/0,85 → gen1/0,8 → 说/0,85 → gen1/0,85 mit 2,0. Es gilt die erste sicher gehörte Fassung, deren Tonmaß nicht schlechter ist als bisher. Ergebnis: 26 von 100 geändert, vor allem 2. Ton.
 
 ## Deutlicherer Tonverlauf bei Mehrsilbern (`build_mehrsilber.py`, `tonmass.py`)
 

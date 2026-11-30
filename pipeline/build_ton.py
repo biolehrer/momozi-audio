@@ -20,6 +20,9 @@ from kokoro import KModel, KPipeline
 
 CAR = {'nian': ['nian4'], 'shuo': ['shuo1'], 'du': ['du2'], 'xie': ['xie3']}
 VAR = [(c, sp, st) for c in CAR for sp in (0.8, 0.85) for st in (1.3, 1.5, 1.7, 2.0)]
+CAR_V = {**CAR, 'kan': ['kan4'], 'gen': ['gen1'], 'xue': ['xue2']}
+VAR_V = [(c, sp, st) for c in CAR_V for sp in (0.75, 0.8, 0.85) for st in (1.5, 1.7, 2.0, 2.3, 2.6)]
+NURTON = [('gen', 0.85, 2.5), ('gen', 0.8, 2.5), ('shuo', 0.85, 2.5), ('gen', 0.85, 2.0)]
 KEEP = {'人|ren2'}  # Bio: gedehnt verwaschen, bleibt alte Fassung
 
 def contour(y16):
@@ -43,12 +46,17 @@ def score(st, tone):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--repo', default='../momozi-audio'); ap.add_argument('--out', default='out_ton')
     ap.add_argument('--toene', default='24'); ap.add_argument('--shard', default='0/1'); ap.add_argument('--limit', type=int); ap.add_argument('--nur')
+    ap.add_argument('--nurton', action='store_true', help='nur die Tonziffer dehnen, feste Reihenfolge (Bio 30.11.: 我 Fassung B)')
+    ap.add_argument('--vokal', action='store_true', help='nur Silben ohne Anfangskonsonant (w, y, Vokal), mehr Fassungen')
     a = ap.parse_args(); si, sn = map(int, a.shard.split('/'))
     if sn > 1:
         import torch; torch.set_num_threads(1)
     repo, out = Path(a.repo), Path(a.out); out.mkdir(exist_ok=True)
     idx = json.load(open(repo / 'index.json', encoding='utf8'))['words']
     mono = sorted(k for k, v in idx.items() if len(k.split('|')[0]) == 1 and 'v' not in v and k[-1] in a.toene and k not in KEEP)
+    if a.vokal: mono = [k for k in mono if k.split('|')[1][0] in 'wyaeo']
+    car, var = (CAR_V, VAR_V) if a.vokal else (CAR, VAR)
+    if a.nurton: var = NURTON
     if a.nur: mono = [k for k in mono if k in a.nur.split(',')]
     log = out / f'ton.{si}.jsonl'
     done = {json.loads(l)['k'] for f in out.glob('ton.*.jsonl') for l in open(f, encoding='utf8')}
@@ -59,24 +67,27 @@ def main():
             s, n = k.split('|'); tone = int(n[-1]); ps = K.pinyin_to_phonemes(n); meta = {'s': s, 'n': n}
             live = (repo / idx[k]['f']).read_bytes()
             s0 = score(contour(P.resample_16k(sf.read(io.BytesIO(live), dtype='float32')[0], K.SAMPLE_RATE)), tone)
-            best = (s0 + 0.5, None, None)
+            best = (s0 + (0.0 if a.nurton else 0.5), None, None)
             live_y = sf.read(io.BytesIO(live), dtype='float32')[0]
-            for c, sp, st in VAR:
+            for c, sp, st in var:
                 if tone == 3 and st < 1.5:
                     continue
-                K.LEAD, K.POST_MS = P.lead_for(K, CAR[c], ps), 260
+                K.LEAD, K.POST_MS = P.lead_for(K, car[c], ps), 260
                 try:
+                    ini = K.INITIALS
+                    if a.nurton: K.INITIALS = set(ini) | set(ps[:-1])
                     y = K.synthesize(m, pk, ps, sp, st)
                 except Exception:
                     continue
                 finally:
-                    K.LEAD, K.POST_MS = ',', 140
+                    K.LEAD, K.POST_MS = ',', 140; K.INITIALS = ini
                 b = K.to_mp3(K.tidy(y)); y16 = P.resample_16k(sf.read(io.BytesIO(b), dtype='float32')[0], K.SAMPLE_RATE)
                 if tone == 1 and len(y) + 2 * int(0.1 * K.SAMPLE_RATE) < len(live_y):
                     continue  # 1. Ton nie kürzer als bisher
                 sc = score(contour(y16), tone)
-                if sc > best[0] and P.heard_well(sv.evaluate([meta], [y16])[0]):
+                if (sc >= best[0] if a.nurton else sc > best[0]) and P.heard_well(sv.evaluate([meta], [y16])[0]):
                     best = (sc, f'{c}/{sp}/{st}', b)
+                    if a.nurton: break
             rec = {'k': k, 'f': idx[k]['f'], 'ton_bisher': round(s0, 2), 'ton_neu': round(best[0], 2) if best[1] else None, 'fassung': best[1]}
             if best[1]:
                 (out / idx[k]['f']).parent.mkdir(parents=True, exist_ok=True); (out / idx[k]['f']).write_bytes(best[2])
