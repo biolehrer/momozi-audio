@@ -56,10 +56,34 @@ def main():
             old = idx['sentences'].get(s['id'], {}).get('f')
             if old and old != f: stale.setdefault(old, today)
             idx['sentences'][s['id']] = {'f': f, 'p': s['p'], 'd': s['d'], 't': s['t']}
+    # Silbentabelle (Pinyin-Bereich): eigene Dateien aus build_silben.py, sonst Verweis auf den passenden Einsilber
+    syl = idx.get('syllables', {})
+    sp2 = out / 'syllables.jsonl'
+    if sp2.exists():
+        for l in open(sp2, encoding='utf8'):
+            s = json.loads(l)
+            if 'f' not in s:
+                continue
+            f = f'pinyin/{hashed(out / s["f"], Path(s["f"]).stem)}'
+            (repo / f).parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(out / s['f'], repo / f)
+            old = syl.get(s['k'], {}).get('f')
+            if old and old != f and 'w' not in syl[s['k']]: stale.setdefault(old, today)
+            syl[s['k']] = {'f': f, 'd': s['d']}
+    lst = repo / 'pipeline' / 'silben-tabelle.txt'
+    if lst.exists():
+        from build_silben import existing
+        have = existing(idx['words'])
+        for s_ in (l.strip() for l in open(lst, encoding='utf8')):
+            for t in '1234':
+                k = f'{s_}{t}'
+                if s_ and not s_.startswith('#') and k in have:
+                    w = idx['words'][have[k]]; syl[k] = {'f': w['f'], 'd': w['d'], 'w': have[k]}
     used |= {e['v'] for e in idx['words'].values() if 'v' in e}
     idx = {'version': a.version, 'voice': {'name': a.voice, **VOICE}, 'voices': {v: {'name': v, **VOICE} for v in sorted(used)},
            'words': dict(sorted(idx['words'].items())), 'sentences': dict(sorted(idx['sentences'].items()))}
-    live = {e['f'] for e in idx['words'].values()} | {e['f'] for e in idx['sentences'].values()}
+    if syl:
+        idx['syllables'] = dict(sorted(syl.items()))
+    live = {e['f'] for e in idx['words'].values()} | {e['f'] for e in idx['sentences'].values()} | {e['f'] for e in syl.values()}
     limit = (datetime.date.today() - datetime.timedelta(days=KEEP_DAYS)).isoformat()
     for f, since in list(stale.items()):
         if f in live: del stale[f]

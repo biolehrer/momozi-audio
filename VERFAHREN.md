@@ -50,6 +50,15 @@ Für alle Mehrsilber der Hauptstimme aus dem 念-Rahmen (Hörprobe 30.11.2026, f
 - Anlaut-Schutz wie bei den Einsilbern.
 - Ergebnis: 1.372 von 3.264 Mehrsilbern geändert.
 
+## Silbentabelle für „Pinyin üben“ (`build_silben.py`)
+
+Alle 410 Silben aus `pipeline/silben-tabelle.txt` (wie in der App, ohne m, n, ng, hm, hng, lo, yo, cei) in Ton 1–4, also 1.640 Einträge im Abschnitt `syllables` von `index.json`:
+
+- **Schlüssel:** Silbe klein + Tonziffer, ü als v nur dort, wo Punkte geschrieben werden (`lv3`, `nve4`, aber `ju2`, `yue4`). Wert `{f, d}`, bei Verweisen zusätzlich `w` = Quellwort.
+- **Vorhandene Einsilber:** Gibt es ein Wort der Hauptstimme mit genau dieser Silbe (z. B. 我|wo3), verweist der Eintrag auf dessen Datei (687 Einträge, `build_index.py` hält die Verweise aktuell).
+- **Übrige 953:** eigene Dateien in `pinyin/`, gebaut wie die Einsilber (Rahmen + Dehnung, Auswahl nach Tonmaß); Silben ohne Anfangskonsonant (a, e, o, w, y) nur mit gedehnter Tonziffer.
+- **Prüfung:** SenseVoice muss die Silbe mit Ton hören („ton“, 292), sonst die gleiche Silbe ohne Ton („silbe“, 399), sonst gilt das beste Tonmaß („nur_tonmass“, 262, meist seltene Silben wie kei, nou, rua, für die es kaum Zeichen gibt). Protokoll je Silbe in `silben.*.jsonl` des Arbeitsordners.
+
 ## Sätze (`build_sentences.py`)
 
 - Je Satz **eine durchgehend gesprochene Datei**, nie aus Wörtern zusammengesetzt.
