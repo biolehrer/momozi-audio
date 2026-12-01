@@ -15,6 +15,7 @@ from speechmos import dnsmos
 from kokoro import KModel, KPipeline
 
 REF_HZ = 235.8  # mittlere Einsilber-Tonhöhe von zf_001 (念-Trägersatz)
+REF_HZ_M = 118.0  # grob für zm_013 (Satz-Median 111 Hz), nur Protokoll
 CARRIERS = {'nian': ['nian4'], 'shuo': ['shuo1']}
 VARIANTS = [(c, sp, st) for c in CARRIERS for st in (1.5, 2.0) for sp in (0.8, 0.85)]
 # --fest: feste Reihenfolge nach Bios Blindtest 3 (V5 = 念, Tempo 0.8, Auslaut doppelt so lang, gewann bei 5 von 6 Wörtern);
@@ -41,16 +42,20 @@ def judge(sv, meta, b, tone):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--in', dest='inp', default='out2'); ap.add_argument('--out', default='out3')
     ap.add_argument('--shard', default='0/1'); ap.add_argument('--limit', type=int); ap.add_argument('--fest', action='store_true')
-    a = ap.parse_args(); si, sn = map(int, a.shard.split('/'))
+    ap.add_argument('--voice', default='zf_001')
+    a = ap.parse_args()
+    global REF_HZ
+    if a.voice != 'zf_001': REF_HZ = REF_HZ_M  # nur fürs Protokoll (Tonabstand)
+    si, sn = map(int, a.shard.split('/'))
     if sn > 1:
         import torch; torch.set_num_threads(1)
     inp, out = Path(a.inp), Path(a.out); out.mkdir(exist_ok=True)
     words = [json.loads(l) for f in sorted(inp.glob('words*.jsonl')) for l in open(f, encoding='utf8')]
-    mono = [w for w in words if len(w['k'].split('|')[0]) == 1 and w['v'] == 'zf_001' and w['k'][-1] in '1234']
+    mono = [w for w in words if len(w['k'].split('|')[0]) == 1 and w['v'] == a.voice and w['k'][-1] in '1234']
     log = out / (f'einsilber.{si}.jsonl' if sn > 1 else 'einsilber.jsonl')
     done = {json.loads(l)['k'] for f in out.glob('einsilber*.jsonl') for l in open(f, encoding='utf8')}
     todo = [w for j, w in enumerate(mono) if j % sn == si and w['k'] not in done][: a.limit]
-    m = KModel(repo_id=K.REPO_ID).eval(); pk = KPipeline(lang_code='z', repo_id=K.REPO_ID, model=m).load_voice('zf_001')
+    m = KModel(repo_id=K.REPO_ID).eval(); pk = KPipeline(lang_code='z', repo_id=K.REPO_ID, model=m).load_voice(a.voice)
     sv = SenseVoice(); print(f'{len(todo)} Einsilber offen', file=sys.stderr)
     with open(log, 'a', encoding='utf8') as L:
         for i, w in enumerate(todo):
