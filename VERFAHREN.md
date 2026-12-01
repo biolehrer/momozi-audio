@@ -106,6 +106,12 @@ Ausnahme: Gesprächs- und Podcastzeilen haben feste Rollen (Frau zf_001, Mann zm
 - Einsilber-Ergebnis 01.12.2026: 547 von 970 gedehnt, 423 unverändert (die Männerstimme wird gedehnt seltener sicher erkannt);
   `build_ton.py` änderte 387, `--nurton` 11. 人 bekommt hier die gedehnte Fassung (vom Projektinhaber im Hörtest nicht beanstandet).
 - Hörproben immer mit Pinyin der Wörter in der Reihenfolge der Datei.
+- **Zurückgenommen am 01.12.2026:** Der Einsilber-Feinschliff der Männerstimme klang bei mehreren Wörtern schlechter
+  (卖 angehängtes i, 人 deutsches r, 热 Hauch am Ende, 零 Pause im Wort, 是/书 wie 3. Ton). Ursache: Die Tonmessung
+  (`tonform.core_interval` 110–520 Hz, `tonmass` 120–500 Hz) ist auf die Frauenstimme eingestellt; die Männerstimme liegt um 110 Hz,
+  ihre Tonhöhe wird darum oft gar nicht oder falsch gemessen, und die Auswahl nach Tonmaß war für sie wertlos. Live sind wieder die
+  ungedehnten Fassungen aus `build_words.py`; nur die 8 vorher unsicheren Wörter behalten ihre neue Fassung (vom Projektinhaber gelobt).
+  Vor einem neuen Versuch: Tonhöhenbereich je Stimme (z. B. 60–300 Hz für zm_013), Dehnung vorsichtiger, Hörprobe vor dem Übernehmen.
 
 ## Zweite Stimme: ursprüngliche Notizen
 
