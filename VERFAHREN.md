@@ -116,6 +116,11 @@ Ausnahme: Gesprächs- und Podcastzeilen haben feste Rollen (Frau zf_001, Mann zm
   --toene 1234 --ohne-vokal --max-dehnung 1.5`. `TON_NACHLAUF` verwirft Fassungen im 1./4. Ton, deren Tonhöhe am Ende durch Hauch oder
   nachklingenden Vokal wieder steigt (是 klang so wie ein 3. Ton). Fassungen jetzt auch mit Dehnung 1,0/1,15. Ergebnis: 568 Einsilber geändert,
   im Hörtest alle etwas besser, 到 dào schlechter (bleibt alt). Für zf_001 gelten weiter die Standardwerte (110–520 Hz, Sprung 2,5).
+- **Mehrsilber Männerstimme (01.12.2026):** `TON_F0=60,300 build_mehrsilber.py --voice zm_013 --auto-dehnung`, 116 von 657 Wörtern mit besserem Tonmaß.
+  Hörprobe: Wörter mit neutralem Ton am Ende (个子, 舌头, 橙子, 胡子, 不好意思) und mit ü (旅游) klangen rauschend, flatternd oder wackelig.
+  Übernommen wurden darum nur die 73 ohne neutralen Ton, ohne ü und ohne Dehnung (Tempo/Rahmen geändert).
+  Offen: Männer-Zweisilber mit 1. Ton am Ende sacken oft ab (wie 3. Ton); `build_mehrsilber.py` wertet den 1. Ton nicht. Abnahme dafür mit
+  `scripts/speech/tone-pairs.ts` aus momozi-v2.
 
 ## Zweite Stimme: ursprüngliche Notizen
 
