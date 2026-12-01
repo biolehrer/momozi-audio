@@ -45,6 +45,9 @@ die Dateien liegen unter `hsk<n>/m/` und `extra/m/`. Fehlt ein Wort in `index-m.
 Ausgelassen sind die Wörter, die die Spracherkennung beim Bau nicht sicher verstanden hat (45 von 5.405, fast nur Einsilber).
 Sätze und Silbentabelle gibt es nur mit der Hauptstimme. Erzeugt mit `pipeline/build_index_m.py`.
 
+Für die Hörprobe beim Umschalten haben `index.json` und `index-m.json` je ein Feld
+`sample` = `{zh, p, f, d}` mit dem Satz 你好！我会说中文，你呢？ in der jeweiligen Stimme (`pipeline/set_sample.py`).
+
 ## Wie die Dateien entstehen
 
 1. Die Aussprache kommt nicht aus einer automatischen Umschrift, sondern aus dem geprüften Pinyin der Wortlisten und Sätze. Daraus wird die Lautschrift für Kokoro direkt gebaut. Bei Sätzen steht der Tonwechsel (3. Ton, 一, 不, neutrale Töne) schon so im Pinyin, wie gesprochen wird; die Pipeline ändert daran nichts.

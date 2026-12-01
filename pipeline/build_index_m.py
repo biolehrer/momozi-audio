@@ -35,7 +35,7 @@ def main():
             words[w['k'].lower()] = e
     used = {e['v'] for e in words.values() if 'v' in e}
     idx = {'version': a.version, 'voice': {'name': a.voice, **VOICE}, 'voices': {v: {'name': v, **VOICE} for v in sorted(used)},
-           'words': dict(sorted(words.items()))}
+           'words': dict(sorted(words.items())), **({'sample': old['sample']} if 'sample' in old else {})}
     ip.write_text(json.dumps(idx, ensure_ascii=False, separators=(',', ':')), encoding='utf8')
     sp_.write_text(json.dumps(stale, ensure_ascii=False, indent=0, sort_keys=True), encoding='utf8')
     # Verweis im Haupt-Index
