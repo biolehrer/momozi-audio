@@ -36,6 +36,15 @@ Format: MP3, mono, 64 kbit/s, 24 kHz, Lautstärke angeglichen, 100 ms Stille vor
 - `sentences`: Schlüssel = Satz-ID aus `content/hsk1/sentences.json` der App. `p` = genau der `spoken`-Text, aus dem die Datei erzeugt wurde (passt er nicht mehr zum Satz, gilt die Datei als veraltet). `t` = Start und Ende jedes Wortes in ms. Auch die Zeilen der Gespräche und Podcasts stehen hier (IDs `h1-cv…`, `h1-pc…`); `v` = Stimme, wenn nicht die Hauptstimme spricht (Männerrollen: `zm_013`).
 - `syllables`: Schlüssel = Silbe klein + Tonziffer (`ma1`, `lv3`, `yue4`) für die Silbentabelle der App. `f`, `d` wie oben; `w` = Quellwort, wenn ein vorhandener Einsilber verwendet wird. `q` nur bei eigenen Dateien: Prüfergebnis der Spracherkennung (`ton` = Silbe mit Ton erkannt, `silbe` = Silbe ohne sicheren Ton, `nur_tonmass` = nicht erkannt, nur nach Tonmaß ausgewählt).
 
+## Männerstimme für Wörter (index-m.json)
+
+Für den Umschalter Frauen-/Männerstimme gibt es die Wörter zusätzlich mit der Männerstimme zm_013 (Kokoro v1.1-zh).
+`index.json` verweist darauf mit `"variants": {"m": {"index": "index-m.json", "voice": "zm_013", "version": …, "scope": "words"}}`.
+`index-m.json` hat `version`, `voice`, `voices` und `words` im selben Format und mit denselben Schlüsseln wie `index.json`;
+die Dateien liegen unter `hsk<n>/m/` und `extra/m/`. Fehlt ein Wort in `index-m.json`, spielt die App die Hauptstimme.
+Ausgelassen sind die Wörter, die die Spracherkennung beim Bau nicht sicher verstanden hat (45 von 5.405, fast nur Einsilber).
+Sätze und Silbentabelle gibt es nur mit der Hauptstimme. Erzeugt mit `pipeline/build_index_m.py`.
+
 ## Wie die Dateien entstehen
 
 1. Die Aussprache kommt nicht aus einer automatischen Umschrift, sondern aus dem geprüften Pinyin der Wortlisten und Sätze. Daraus wird die Lautschrift für Kokoro direkt gebaut. Bei Sätzen steht der Tonwechsel (3. Ton, 一, 不, neutrale Töne) schon so im Pinyin, wie gesprochen wird; die Pipeline ändert daran nichts.

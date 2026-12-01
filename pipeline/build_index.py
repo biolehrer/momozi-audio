@@ -28,7 +28,7 @@ def main():
     a = ap.parse_args(); out, repo = Path(a.out), Path(a.repo)
     ip = repo / 'index.json'
     idx = json.loads(ip.read_text(encoding='utf8')) if ip.exists() else {'words': {}, 'sentences': {}}
-    used = set()
+    old_idx = dict(idx); used = set()
     # Ersetzte Dateien bleiben KEEP_DAYS liegen: Geräte mit älterem Index (die App lädt ihn nur beim Start, bei langsamem Netz
     # nimmt sie den gespeicherten) spielen so weiter ab. veraltet.json merkt sich, seit wann eine Datei ersetzt ist.
     today = datetime.date.today().isoformat(); sp_ = repo / 'veraltet.json'
@@ -84,6 +84,8 @@ def main():
            'words': dict(sorted(idx['words'].items())), 'sentences': dict(sorted(idx['sentences'].items()))}
     if syl:
         idx['syllables'] = dict(sorted(syl.items()))
+    if 'variants' in old_idx:  # Verweis auf index-m.json (build_index_m.py) behalten
+        idx['variants'] = old_idx['variants']
     live = {e['f'] for e in idx['words'].values()} | {e['f'] for e in idx['sentences'].values()} | {e['f'] for e in syl.values()}
     limit = (datetime.date.today() - datetime.timedelta(days=KEEP_DAYS)).isoformat()
     for f, since in list(stale.items()):
