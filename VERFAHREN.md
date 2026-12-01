@@ -90,7 +90,24 @@ Je Zeile eine Satzdatei wie bei den Lernsätzen. Frauenrollen (Lena, Xinyi) spri
 4. `python build_index.py --out <ordner> --repo ..` – bestehende Einträge bleiben erhalten.
 5. Neue Sätze: `python build_sentences.py --voice zf_001 --out out <momozi-v2>/content/hsk1/sentences.json` (erzeugt nur geänderte/neue).
 
-## Zweite Stimme (später, z. B. männlich)
+## Männerstimme zm_013 (seit 01.12.2026 fester Teil der Pipeline)
+
+Grundsatz (Projektinhaber, 01.12.2026): Jede Aufnahme entsteht in beiden Stimmen, damit der Umschalter in der App für alles gilt.
+Ausnahme: Gesprächs- und Podcastzeilen haben feste Rollen (Frau zf_001, Mann zm_013) und gibt es nur einmal.
+
+- **Wörter:** `build_words.py --voice zm_013 --out out_m` (Ausweichstimmen `OTHER_M`), dann derselbe Feinschliff wie bei zf_001,
+  jeweils mit `--voice zm_013`: `build_einsilber.py --fest`, `build_ton.py --toene 1234 --ohne-vokal`, `build_ton.py --vokal --nurton`,
+  `build_mehrsilber.py --auto-dehnung` (Wörter auf -uo/-o/-e ohne Dehnung). `build_ton.py`/`build_mehrsilber.py` lesen mit `--index index-m.json`.
+  Ablauf zusammengefasst in `run_mf.sh` des Arbeitsordners, Zwischenstand in einem Arbeits-Repo (nicht live).
+- **Übernehmen:** `build_index_m.py` (Wörter aus `words*.jsonl` bzw. `--glob 'einsilber*.jsonl'`, Sätze mit `--saetze`) und
+  `ueber_m.py` (Ergebnisse von `build_ton.py`/`build_mehrsilber.py`). Nur sicher erkannte Aufnahmen kommen in `index-m.json`;
+  fehlt eine, spielt die App die Hauptstimme.
+- **Sätze:** `build_sentences.py --voice zm_013` mit denselben Satzdateien wie für zf_001.
+- Einsilber-Ergebnis 01.12.2026: 547 von 970 gedehnt, 423 unverändert (die Männerstimme wird gedehnt seltener sicher erkannt);
+  `build_ton.py` änderte 387, `--nurton` 11. 人 bekommt hier die gedehnte Fassung (vom Projektinhaber im Hörtest nicht beanstandet).
+- Hörproben immer mit Pinyin der Wörter in der Reihenfolge der Datei.
+
+## Zweite Stimme: ursprüngliche Notizen
 
 - Kandidat bisher `zm_009`. Vorher wie bei `zf_001` einen Blindtest mit einigen Wörtern und Sätzen machen.
 - Werte, die stimmabhängig sein können und neu geprüft werden müssen: Tempo (Männerstimmen sprechen bei Kokoro oft anders schnell), Dehnungsfaktor der Einsilber, Ausklang. Die Reihenfolge der Versuche und die Prüfung bleiben gleich.

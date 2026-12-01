@@ -48,20 +48,23 @@ def main():
     ap.add_argument('--toene', default='24'); ap.add_argument('--shard', default='0/1'); ap.add_argument('--limit', type=int); ap.add_argument('--nur')
     ap.add_argument('--nurton', action='store_true', help='nur die Tonziffer dehnen, feste Reihenfolge (Bio 30.11.: 我 Fassung B)')
     ap.add_argument('--vokal', action='store_true', help='nur Silben ohne Anfangskonsonant (w, y, Vokal), mehr Fassungen')
+    ap.add_argument('--ohne-vokal', action='store_true', help='Silben ohne Anfangskonsonant auslassen (die bekommen --vokal --nurton)')
+    ap.add_argument('--voice', default='zf_001'); ap.add_argument('--index', default='index.json', help='index-m.json für die Männerstimme')
     a = ap.parse_args(); si, sn = map(int, a.shard.split('/'))
     if sn > 1:
         import torch; torch.set_num_threads(1)
     repo, out = Path(a.repo), Path(a.out); out.mkdir(exist_ok=True)
-    idx = json.load(open(repo / 'index.json', encoding='utf8'))['words']
+    idx = json.load(open(repo / a.index, encoding='utf8'))['words']
     mono = sorted(k for k, v in idx.items() if len(k.split('|')[0]) == 1 and 'v' not in v and k[-1] in a.toene and k not in KEEP)
     if a.vokal: mono = [k for k in mono if k.split('|')[1][0] in 'wyaeo']
+    elif a.ohne_vokal: mono = [k for k in mono if k.split('|')[1][0] not in 'wyaeo']
     car, var = (CAR_V, VAR_V) if a.vokal else (CAR, VAR)
     if a.nurton: var = NURTON
     if a.nur: mono = [k for k in mono if k in a.nur.split(',')]
     log = out / f'ton.{si}.jsonl'
     done = {json.loads(l)['k'] for f in out.glob('ton.*.jsonl') for l in open(f, encoding='utf8')}
     todo = [k for j, k in enumerate(mono) if j % sn == si and k not in done][: a.limit]
-    m = KModel(repo_id=K.REPO_ID).eval(); pk = KPipeline(lang_code='z', repo_id=K.REPO_ID, model=m).load_voice('zf_001'); sv = SenseVoice()
+    m = KModel(repo_id=K.REPO_ID).eval(); pk = KPipeline(lang_code='z', repo_id=K.REPO_ID, model=m).load_voice(a.voice); sv = SenseVoice()
     with open(log, 'a', encoding='utf8') as L:
         for i, k in enumerate(todo):
             s, n = k.split('|'); tone = int(n[-1]); ps = K.pinyin_to_phonemes(n); meta = {'s': s, 'n': n}
