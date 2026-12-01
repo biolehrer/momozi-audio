@@ -43,7 +43,11 @@ Für den Umschalter Frauen-/Männerstimme gibt es die Wörter zusätzlich mit de
 `index-m.json` hat `version`, `voice`, `voices` und `words` im selben Format und mit denselben Schlüsseln wie `index.json`;
 die Dateien liegen unter `hsk<n>/m/` und `extra/m/`. Fehlt ein Wort in `index-m.json`, spielt die App die Hauptstimme.
 Ausgelassen sind die Wörter, die die Spracherkennung beim Bau nicht sicher verstanden hat (45 von 5.405, fast nur Einsilber).
-Sätze und Silbentabelle gibt es nur mit der Hauptstimme. Erzeugt mit `pipeline/build_index_m.py`.
+Seit 01.12.2026 enthält `index-m.json` auch `sentences` (alle Lernsätze h1-l…, gleiches Format und gleiche IDs wie in `index.json`,
+Dateien unter `hsk<n>/sm/`); 12 von 878, die die Spracherkennung nicht sicher verstand, fehlen und kommen von der Hauptstimme.
+Gesprächs- und Podcastzeilen (h1-cv…, h1-pc…) behalten ihre festen Rollen und stehen nur in `index.json`.
+`variants.m.scope` nennt die enthaltenen Abschnitte (`words sentences`, später `syllables`); die App nimmt nur diese.
+Grundsatz: Jede neue Aufnahme entsteht in beiden Stimmen. Erzeugt mit `pipeline/build_index_m.py` (`--saetze <ordner>`).
 
 Für die Hörprobe beim Umschalten haben `index.json` und `index-m.json` je ein Feld
 `sample` = `{zh, p, f, d}` mit dem Satz 你好！我会说中文，你呢？ in der jeweiligen Stimme (`pipeline/set_sample.py`).
