@@ -84,8 +84,8 @@ def main():
            'words': dict(sorted(idx['words'].items())), 'sentences': dict(sorted(idx['sentences'].items()))}
     if syl:
         idx['syllables'] = dict(sorted(syl.items()))
-    if 'variants' in old_idx:  # Verweis auf index-m.json (build_index_m.py) behalten
-        idx['variants'] = old_idx['variants']
+    for k_ in ('variants', 'sample'):  # Verweis auf index-m.json (build_index_m.py) und Stimmprobe (set_sample.py) behalten
+        if k_ in old_idx: idx[k_] = old_idx[k_]
     live = {e['f'] for e in idx['words'].values()} | {e['f'] for e in idx['sentences'].values()} | {e['f'] for e in syl.values()}
     limit = (datetime.date.today() - datetime.timedelta(days=KEEP_DAYS)).isoformat()
     for f, since in list(stale.items()):
