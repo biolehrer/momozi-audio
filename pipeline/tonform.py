@@ -14,7 +14,11 @@ TEMPLATE = {
     4: [7.4, 7.3, 7.2, 6.6, 6.0, 5.2, 4.2, 2.6, 1.1, 0.0],
 }
 
-def core_interval(snd, fmin=110, fmax=520):
+import os
+F0 = tuple(map(float, os.environ.get('TON_F0', '110,520').split(',')))  # Tonhöhenbereich der Stimme; zm_013: TON_F0=60,300
+
+def core_interval(snd, fmin=None, fmax=None):
+    fmin, fmax = fmin or F0[0], fmax or F0[1]
     p = snd.to_pitch_ac(time_step=0.005, pitch_floor=fmin, pitch_ceiling=fmax)
     f = p.selected_array['frequency']; t = p.xs()
     inten = snd.to_intensity(minimum_pitch=fmin).values[0]; ti = snd.to_intensity(minimum_pitch=fmin).xs()
