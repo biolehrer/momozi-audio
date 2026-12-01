@@ -112,6 +112,10 @@ Ausnahme: Gesprächs- und Podcastzeilen haben feste Rollen (Frau zf_001, Mann zm
   ihre Tonhöhe wird darum oft gar nicht oder falsch gemessen, und die Auswahl nach Tonmaß war für sie wertlos. Live sind wieder die
   ungedehnten Fassungen aus `build_words.py`; nur die 8 vorher unsicheren Wörter behalten ihre neue Fassung (vom Projektinhaber gelobt).
   Vor einem neuen Versuch: Tonhöhenbereich je Stimme (z. B. 60–300 Hz für zm_013), Dehnung vorsichtiger, Hörprobe vor dem Übernehmen.
+- **Zweiter Versuch (01.12.2026, übernommen):** `TON_F0=60,300 TON_SPRUNG=4 TON_NACHLAUF=1 build_ton.py --voice zm_013 --index <ungedehnter Index>
+  --toene 1234 --ohne-vokal --max-dehnung 1.5`. `TON_NACHLAUF` verwirft Fassungen im 1./4. Ton, deren Tonhöhe am Ende durch Hauch oder
+  nachklingenden Vokal wieder steigt (是 klang so wie ein 3. Ton). Fassungen jetzt auch mit Dehnung 1,0/1,15. Ergebnis: 568 Einsilber geändert,
+  im Hörtest alle etwas besser, 到 dào schlechter (bleibt alt). Für zf_001 gelten weiter die Standardwerte (110–520 Hz, Sprung 2,5).
 
 ## Zweite Stimme: ursprüngliche Notizen
 

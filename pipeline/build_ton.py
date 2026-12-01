@@ -19,11 +19,15 @@ from asr import SenseVoice
 from kokoro import KModel, KPipeline
 
 CAR = {'nian': ['nian4'], 'shuo': ['shuo1'], 'du': ['du2'], 'xie': ['xie3']}
-VAR = [(c, sp, st) for c in CAR for sp in (0.8, 0.85) for st in (1.3, 1.5, 1.7, 2.0)]
+VAR = [(c, sp, st) for c in CAR for sp in (0.8, 0.85) for st in (1.0, 1.15, 1.3, 1.5, 1.7, 2.0)]  # 1.0/1.15 seit 01.12. (Männerstimme)
 CAR_V = {**CAR, 'kan': ['kan4'], 'gen': ['gen1'], 'xue': ['xue2']}
 VAR_V = [(c, sp, st) for c in CAR_V for sp in (0.75, 0.8, 0.85) for st in (1.5, 1.7, 2.0, 2.3, 2.6)]
 NURTON = [('gen', 0.85, 2.5), ('gen', 0.8, 2.5), ('shuo', 0.85, 2.5), ('gen', 0.85, 2.0)]
 KEEP = {'人|ren2'}  # Bio: gedehnt verwaschen, bleibt alte Fassung
+
+import os
+NACHLAUF = os.environ.get('TON_NACHLAUF') == '1'
+SPRUNG = float(os.environ.get('TON_SPRUNG', '2.5'))  # größter Sprung zwischen Messpunkten (Halbtöne)
 
 def contour(y16):
     c = tonform.core_interval(parselmouth.Sound(y16.astype(np.float64), 16000))
@@ -31,11 +35,13 @@ def contour(y16):
         return None
     t0, t1, tt, ff = c
     st = 12 * np.log2(np.interp(np.linspace(t0, t1, 10), tt, ff) / 235.8)
-    return None if np.max(np.abs(np.diff(st))) > 2.5 else st
+    return None if np.max(np.abs(np.diff(st))) > SPRUNG else st
 
 def score(st, tone):
     if st is None:
         return -99.0
+    if NACHLAUF and tone in (1, 4) and st[-1] - st[5:9].min() > 1.0:
+        return -99.0  # Hauch/Nachlaut am Ende hebt die Tonhöhe wieder (Bio 01.12.: 是 klang wie 3. Ton, 书 mit „e“ hinten)
     end = st[-2:].mean()
     if tone == 2: return float(end - st[:7].min())
     if tone == 4: return float(st[:5].max() - end)
@@ -48,7 +54,7 @@ def main():
     ap.add_argument('--toene', default='24'); ap.add_argument('--shard', default='0/1'); ap.add_argument('--limit', type=int); ap.add_argument('--nur')
     ap.add_argument('--nurton', action='store_true', help='nur die Tonziffer dehnen, feste Reihenfolge (Bio 30.11.: 我 Fassung B)')
     ap.add_argument('--vokal', action='store_true', help='nur Silben ohne Anfangskonsonant (w, y, Vokal), mehr Fassungen')
-    ap.add_argument('--ohne-vokal', action='store_true', help='Silben ohne Anfangskonsonant auslassen (die bekommen --vokal --nurton)')
+    ap.add_argument('--max-dehnung', type=float, default=9); ap.add_argument('--ohne-vokal', action='store_true', help='Silben ohne Anfangskonsonant auslassen (die bekommen --vokal --nurton)')
     ap.add_argument('--voice', default='zf_001'); ap.add_argument('--index', default='index.json', help='index-m.json für die Männerstimme')
     a = ap.parse_args(); si, sn = map(int, a.shard.split('/'))
     if sn > 1:
@@ -73,7 +79,7 @@ def main():
             best = (s0 + (0.0 if a.nurton else 0.5), None, None)
             live_y = sf.read(io.BytesIO(live), dtype='float32')[0]
             for c, sp, st in var:
-                if tone == 3 and st < 1.5:
+                if (tone == 3 and st < 1.5) or st > a.max_dehnung:
                     continue
                 K.LEAD, K.POST_MS = P.lead_for(K, car[c], ps), 260
                 try:

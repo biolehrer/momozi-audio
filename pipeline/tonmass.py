@@ -11,11 +11,14 @@ Gewertet werden nur Silben im 2. und 4. Ton (Hörprobe 29.11.2026); Ton 1 und 3 
 """
 import numpy as np, parselmouth
 
+import os
+F0 = tuple(map(float, os.environ.get('TON_F0', '120,500').split(',')))  # zm_013: TON_F0=60,300
+
 SCALE = {1: 2.0, 2: 3.0, 3: 3.0, 4: 5.0}
 
 def pitch(y16):
     snd = parselmouth.Sound(y16.astype(np.float64), 16000)
-    p = snd.to_pitch_ac(time_step=0.005, pitch_floor=120, pitch_ceiling=500)
+    p = snd.to_pitch_ac(time_step=0.005, pitch_floor=F0[0], pitch_ceiling=F0[1])
     f = p.selected_array['frequency']; t = p.xs()
     return t, f
 
