@@ -46,7 +46,8 @@ Ausgelassen sind die Wörter, die die Spracherkennung beim Bau nicht sicher vers
 Seit 01.12.2026 enthält `index-m.json` auch `sentences` (alle Lernsätze h1-l…, gleiches Format und gleiche IDs wie in `index.json`,
 Dateien unter `hsk<n>/sm/`); 12 von 878, die die Spracherkennung nicht sicher verstand, fehlen und kommen von der Hauptstimme.
 Gesprächs- und Podcastzeilen (h1-cv…, h1-pc…) behalten ihre festen Rollen und stehen nur in `index.json`.
-`variants.m.scope` nennt die enthaltenen Abschnitte (`words sentences`, später `syllables`); die App nimmt nur diese.
+`variants.m.scope` nennt die enthaltenen Abschnitte (`words sentences syllables`); die App nimmt nur diese.
+Die Silbentabelle der Männerstimme (`syllables` in `index-m.json`, Dateien unter `pinyin-m/`) hat alle 1.640 Silben als eigene Aufnahmen, ohne Verweise auf Wörter.
 Grundsatz: Jede neue Aufnahme entsteht in beiden Stimmen. Erzeugt mit `pipeline/build_index_m.py` (`--saetze <ordner>`).
 
 Für die Hörprobe beim Umschalten haben `index.json` und `index-m.json` je ein Feld

@@ -128,3 +128,9 @@ Ausnahme: Gesprächs- und Podcastzeilen haben feste Rollen (Frau zf_001, Mann zm
 - Werte, die stimmabhängig sein können und neu geprüft werden müssen: Tempo (Männerstimmen sprechen bei Kokoro oft anders schnell), Dehnungsfaktor der Einsilber, Ausklang. Die Reihenfolge der Versuche und die Prüfung bleiben gleich.
 - `tonform.py`/`build_einsilber.py` (ohne `--fest`) messen mit einer mittleren Tonhöhe der Stimme (`REF_HZ` = 235,8 Hz für `zf_001`); für eine andere Stimme neu bestimmen.
 - Ablage dann z. B. unter `m/` mit eigenem Index-Eintrag, damit die App umschalten kann.
+
+## Silbentabelle der Männerstimme (5.12.2026)
+
+`TON_F0=60,300 TON_SPRUNG=4 TON_NACHLAUF=1 build_silben.py --voice zm_013 --alle --max-dehnung 1.5`, danach alle nur nach Tonmaß gewählten Silben mit
+Dehnung ≥ 1,5 noch einmal mit `--max-dehnung 1.15` (ohne gedehnte Tonziffer): Stark gedehnt hängte die Männerstimme ein „yie“ oder „h“ an (mà, é, wù, yú).
+Silben im 3. Ton behalten die Dehnung 1,5, sonst bricht der Ton ab. Ergebnis 1.640 Silben, im Hörtest vom Projektinhaber freigegeben.

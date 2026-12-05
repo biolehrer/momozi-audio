@@ -33,12 +33,14 @@ def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--liste', required=True); ap.add_argument('--repo', default='../momozi-audio')
     ap.add_argument('--out', default='out_silben'); ap.add_argument('--shard', default='0/1'); ap.add_argument('--limit', type=int)
     ap.add_argument('--keys', help='nur diese Schlüssel (Komma), auch wenn schon gebaut'); ap.add_argument('--breit', action='store_true', help='alle Fassungen, alle prüfen')
+    ap.add_argument('--voice', default='zf_001'); ap.add_argument('--alle', action='store_true', help='auch Silben mit vorhandenem Einsilber bauen (Männerstimme: keine Verweise)')
+    ap.add_argument('--max-dehnung', type=float, default=9)
     a = ap.parse_args(); si, sn = map(int, a.shard.split('/'))
     if sn > 1:
         import torch; torch.set_num_threads(1)
     repo, out = Path(a.repo), Path(a.out); (out / 'pinyin').mkdir(parents=True, exist_ok=True)
     idx = json.load(open(repo / 'index.json', encoding='utf8'))['words']
-    have = existing(idx)
+    have = {} if a.alle else existing(idx)
     syl = [l.strip() for l in open(a.liste, encoding='utf8') if l.strip() and not l.startswith('#')]
     keys = [f'{s}{t}' for s in syl for t in '1234' if f'{s}{t}' not in have]
     log = out / f'silben.{si}.jsonl'
@@ -46,13 +48,15 @@ def main():
     todo = [k for j, k in enumerate(keys) if j % sn == si and k not in done][: a.limit]
     if a.keys: todo = a.keys.split(',')
     print(f'{len(have)} vorhanden, {len(keys)} zu bauen, davon hier {len(todo)}', file=sys.stderr, flush=True)
-    m = KModel(repo_id=K.REPO_ID).eval(); pk = KPipeline(lang_code='z', repo_id=K.REPO_ID, model=m).load_voice('zf_001'); sv = SenseVoice()
+    m = KModel(repo_id=K.REPO_ID).eval(); pk = KPipeline(lang_code='z', repo_id=K.REPO_ID, model=m).load_voice(a.voice); sv = SenseVoice()
     with open(log, 'a', encoding='utf8') as L:
         for i, k in enumerate(todo):
             tone = int(k[-1]); ps = K.pinyin_to_phonemes(k); meta = {'s': '＿', 'n': k}
             nurton = k.startswith(VOWEL_START)
-            var = B.NURTON if nurton else [v for v in B.VAR if not (tone == 3 and v[2] < 1.5)]
+            var = B.NURTON if nurton else [v for v in B.VAR if not (tone == 3 and v[2] < 1.5) and v[2] <= a.max_dehnung]
             if a.breit: var = B.NURTON + B.VAR_V
+            if nurton and a.max_dehnung < 2.0:  # Bio 5.12.: gedehnte Tonziffer hängt bei der Männerstimme ein „yie“/„h“ an
+                nurton = False; var = [v for v in B.VAR_V if v[2] <= a.max_dehnung] or [v for v in B.VAR if v[2] <= a.max_dehnung]
             cands = []
             for c, sp, st in var:
                 ini = K.INITIALS
