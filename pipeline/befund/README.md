@@ -8,5 +8,6 @@ Verfahren und Gründe: `VERFAHREN.md`, Abschnitt „Nachbesserung nach dem Audio
 4. Brummen in Wörtern/Silben: `python job_hum.py --liste todo_hum.tsv --out out_hum --shard i/n`.
 5. Übernahme: `python build_befund.py --repo <momozi-audio> --sent out_sent --hum out_hum --ton out_ton --version … --version-m …`.
 6. Hörprobe alt → neu: `python hoerprobe.py ziel.mp3 alt1.mp3 neu1.mp3 …`.
+7. Nachträge nach der Hörprobe: Folgesilben-Wörter `job_tail.py` (mit `tail2.py`), r-Wörter `python r_lauf.py --out out_r --shard i/n 'WORT|pinyin' …`. Gewählte Fassungen als `ton.*.jsonl` (Felder `v`, `art`, `k`, `neu`, `d`, `stimme`, `fassung`) mit `build_befund.py --ton <ordner> --nur-neu` übernehmen.
 
 Danach in momozi-v2 `scripts/speech/tone-pairs.ts --audio <momozi-audio> --write` laufen lassen (Tonpaare hängen an den Dateinamen).
