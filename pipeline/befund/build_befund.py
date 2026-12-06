@@ -66,6 +66,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--repo', required=True); ap.add_argument('--sent'); ap.add_argument('--hum'); ap.add_argument('--ton')
     ap.add_argument('--version', required=True); ap.add_argument('--version-m', required=True)
+    ap.add_argument('--nur-neu', action='store_true', help='nur neue Fassungen eintragen, nichts kürzen (Nachträge)')
     a = ap.parse_args()
     repo = Path(a.repo); W = Writer(repo)
     IX = {'f': json.loads((repo / 'index.json').read_text(encoding='utf8')),
@@ -120,12 +121,12 @@ def main():
     saved = 0
     for v in ('f', 'm'):
         ix = IX[v]
-        for sec in ('words', 'sentences', 'syllables'):
+        for sec in (() if a.nur_neu else ('words', 'sentences', 'syllables')):
             for k, e in ix.get(sec, {}).items():
                 if (v, sec, k) in done or 'w' in e:
                     continue
                 saved += trim_entry(W, e, is_sentence=(sec == 'sentences')); stat[f'gekuerzt_{v}_{sec}'] += 1
-        if 'sample' in ix:
+        if 'sample' in ix and not a.nur_neu:
             trim_entry(W, ix['sample'])
         # Silbentabelle: Verweise auf Einsilber folgen der (neuen) Wortdatei
         for k, e in ix.get('syllables', {}).items():
