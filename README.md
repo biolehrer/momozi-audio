@@ -17,7 +17,7 @@ Die Dateien werden vorab erzeugt; in der App läuft keine KI. Die App lädt `ind
 | `pipeline/` | Skripte, mit denen alles erzeugt und geprüft wurde |
 | `VERFAHREN.md` | Wie und warum jede Datei so erzeugt wird (für neue Wörter und eine spätere zweite Stimme) |
 
-Format: MP3, mono, 64 kbit/s, 24 kHz, Lautstärke angeglichen, 100 ms Stille vorn und hinten.
+Format: MP3, mono, 64 kbit/s, 24 kHz, Lautstärke angeglichen, 100 ms Stille vorn und etwa 100 ms hinter dem hörbaren Ende.
 
 ## index.json
 
@@ -33,7 +33,7 @@ Format: MP3, mono, 64 kbit/s, 24 kHz, Lautstärke angeglichen, 100 ms Stille vor
 
 - Dateinamen enthalten einen kurzen Inhalts-Hash (`….1a2b3c4d.mp3`). Ändert sich eine Aufnahme, ändert sich ihr Name; die App kann MP3s deshalb dauerhaft zwischenspeichern.
 - `words`: Schlüssel = Zeichen|Zahlen-Pinyin (klein, ü als v, neutraler Ton 5). `f` = Datei, `d` = Dauer in ms, `v` nur, wenn eine Ausweichstimme aus `voices` spricht.
-- `sentences`: Schlüssel = Satz-ID aus `content/hsk1/sentences.json` der App. `p` = genau der `spoken`-Text, aus dem die Datei erzeugt wurde (passt er nicht mehr zum Satz, gilt die Datei als veraltet). `t` = Start und Ende jedes Wortes in ms. Auch die Zeilen der Gespräche und Podcasts stehen hier (IDs `h1-cv…`, `h1-pc…`); `v` = Stimme, wenn nicht die Hauptstimme spricht (Männerrollen: `zm_013`).
+- `sentences`: Schlüssel = Satz-ID aus `content/hsk1/sentences.json` der App. `p` = genau der `spoken`-Text, aus dem die Datei erzeugt wurde (passt er nicht mehr zum Satz, gilt die Datei als veraltet). `t` = Start und Ende jedes Wortes in ms, gemessen in Abspielzeit der dekodierten Datei (seit 06.12.2026 einschließlich der 46 ms, die der MP3-Decoder vorn einfügt). Auch die Zeilen der Gespräche und Podcasts stehen hier (IDs `h1-cv…`, `h1-pc…`); `v` = Stimme, wenn nicht die Hauptstimme spricht (Männerrollen: `zm_013`).
 - `syllables`: Schlüssel = Silbe klein + Tonziffer (`ma1`, `lv3`, `yue4`) für die Silbentabelle der App. `f`, `d` wie oben; `w` = Quellwort, wenn ein vorhandener Einsilber verwendet wird. `q` nur bei eigenen Dateien: Prüfergebnis der Spracherkennung (`ton` = Silbe mit Ton erkannt, `silbe` = Silbe ohne sicheren Ton, `nur_tonmass` = nicht erkannt, nur nach Tonmaß ausgewählt).
 
 ## Männerstimme für Wörter (index-m.json)
@@ -42,9 +42,9 @@ Für den Umschalter Frauen-/Männerstimme gibt es die Wörter zusätzlich mit de
 `index.json` verweist darauf mit `"variants": {"m": {"index": "index-m.json", "voice": "zm_013", "version": …, "scope": "words"}}`.
 `index-m.json` hat `version`, `voice`, `voices` und `words` im selben Format und mit denselben Schlüsseln wie `index.json`;
 die Dateien liegen unter `hsk<n>/m/` und `extra/m/`. Fehlt ein Wort in `index-m.json`, spielt die App die Hauptstimme.
-Ausgelassen sind die Wörter, die die Spracherkennung beim Bau nicht sicher verstanden hat (45 von 5.405, fast nur Einsilber).
+Ausgelassen sind die Wörter, die die Spracherkennung beim Bau nicht sicher verstanden hat (33 von 5.405, fast nur Einsilber).
 Seit 01.12.2026 enthält `index-m.json` auch `sentences` (alle Lernsätze h1-l…, gleiches Format und gleiche IDs wie in `index.json`,
-Dateien unter `hsk<n>/sm/`); 12 von 878, die die Spracherkennung nicht sicher verstand, fehlen und kommen von der Hauptstimme.
+Dateien unter `hsk<n>/sm/`); 16 von 1.671, die die Spracherkennung nicht sicher verstand, fehlen und kommen von der Hauptstimme.
 Gesprächs- und Podcastzeilen (h1-cv…, h1-pc…) behalten ihre festen Rollen und stehen nur in `index.json`.
 `variants.m.scope` nennt die enthaltenen Abschnitte (`words sentences syllables`); die App nimmt nur diese.
 Die Silbentabelle der Männerstimme (`syllables` in `index-m.json`, Dateien unter `pinyin-m/`) hat alle 1.640 Silben als eigene Aufnahmen, ohne Verweise auf Wörter.
