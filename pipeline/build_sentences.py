@@ -25,7 +25,8 @@ def tones(text):
     """Zeichen -> Silben mit Tönen; Gleichklänge (他/她, 那儿/哪儿 bleiben verschieden) zählen als gleich, Erhua-儿 fällt weg."""
     from pypinyin import lazy_pinyin, Style
     t = re.sub(r'[^一-鿿]', '', text).replace('儿', '')
-    return lazy_pinyin(t, style=Style.TONE3, neutral_tone_with_five=True)
+    # 一 und 不 tragen geschrieben keinen Ton: pypinyin rät ihn aus dem Zusammenhang (时一月 yi2, 十一月 yi1)
+    return [{'一': 'yi', '不': 'bu'}.get(c, p) for c, p in zip(t, lazy_pinyin(t, style=Style.TONE3, neutral_tone_with_five=True))]
 
 
 def judge(heard, zh):

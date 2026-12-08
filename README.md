@@ -44,7 +44,8 @@ Für den Umschalter Frauen-/Männerstimme gibt es die Wörter zusätzlich mit de
 die Dateien liegen unter `hsk<n>/m/` und `extra/m/`. Fehlt ein Wort in `index-m.json`, spielt die App die Hauptstimme.
 Ausgelassen sind die Wörter, die die Spracherkennung beim Bau nicht sicher verstanden hat (33 von 5.405, fast nur Einsilber).
 Seit 01.12.2026 enthält `index-m.json` auch `sentences` (alle Lernsätze h1-l…, gleiches Format und gleiche IDs wie in `index.json`,
-Dateien unter `hsk<n>/sm/`); 16 von 1.671, die die Spracherkennung nicht sicher verstand, fehlen und kommen von der Hauptstimme.
+Dateien unter `hsk<n>/sm/`), alle 1.671. Die 16, die `build_sentences.py` nicht durch die Spracherkennung bekam, entstanden mit
+`pipeline/nachbau_saetze.py` (Einstellungen in `pipeline/nachbau_m.json`, meist mit einem kurzen Vorsatz, der wieder abgeschnitten wird).
 Gesprächs- und Podcastzeilen (h1-cv…, h1-pc…) behalten ihre festen Rollen und stehen nur in `index.json`.
 `variants.m.scope` nennt die enthaltenen Abschnitte (`words sentences syllables`); die App nimmt nur diese.
 Die Silbentabelle der Männerstimme (`syllables` in `index-m.json`, Dateien unter `pinyin-m/`) hat alle 1.640 Silben als eigene Aufnahmen, ohne Verweise auf Wörter.
