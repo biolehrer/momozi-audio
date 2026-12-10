@@ -6,7 +6,7 @@ Format wie der Abschnitt words in index.json: {"<wort>|<pinyin>": {"f", "d", opt
 Fehlt ein Wort in index-m.json (auch: von SenseVoice nicht sicher erkannt, ok=false), spielt die App die Hauptstimme.
 In index.json verweist variants.m auf dieses Teil-Index.
 """
-import argparse, datetime, json, shutil
+import argparse, datetime, json, re, shutil
 from pathlib import Path
 from build_index import hashed, VOICE, KEEP_DAYS
 
@@ -38,8 +38,8 @@ def main():
     for d in map(Path, a.saetze):
         for l in open(d / 'sentences.jsonl', encoding='utf8'):
             s = json.loads(l)
-            if not s['ok'] or '-cv' in s['id'] or '-pc' in s['id']:
-                continue  # unsicher erkannt: App nimmt die Hauptstimme; Gesprächszeilen behalten ihre Rollen
+            if not s['ok'] or re.search(r'-(cv|pc)\d+-\d', s['id']):
+                continue  # unsicher erkannt: App nimmt die Hauptstimme; Gesprächszeilen behalten ihre Rollen (Textfragen -q1… nicht)
             lvl = s['id'].split('-')[0].replace('h', 'hsk'); f = f'{lvl}/sm/{hashed(d / s["f"], s["id"])}'
             (repo / f).parent.mkdir(parents=True, exist_ok=True); shutil.copyfile(d / s['f'], repo / f)
             o = sents.get(s['id'], {}).get('f')

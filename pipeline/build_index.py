@@ -76,7 +76,13 @@ def main():
         for s_ in (l.strip() for l in open(lst, encoding='utf8')):
             for t in '1234':
                 k = f'{s_}{t}'
-                if s_ and not s_.startswith('#') and k in have:
+                if not s_ or s_.startswith('#'):
+                    continue
+                if k in syl:  # eigene Aufnahme oder gewähltes Quellwort behalten, nur dessen Datei auffrischen
+                    src = syl[k].get('w')
+                    if src in idx['words']:
+                        syl[k] = {**syl[k], 'f': idx['words'][src]['f'], 'd': idx['words'][src]['d']}
+                elif k in have:
                     w = idx['words'][have[k]]; syl[k] = {'f': w['f'], 'd': w['d'], 'w': have[k]}
     used |= {e['v'] for e in idx['words'].values() if 'v' in e}
     used |= {e['v'] for e in idx['sentences'].values() if 'v' in e}

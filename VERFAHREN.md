@@ -152,3 +152,15 @@ Ein externer Prüfbericht hat alle Aufnahmen gemessen (Tonhöhe, Laute, Brummen,
 - Wird ein Satz oder Wort in der neuen Fassung schlechter erkannt als in der alten, bleibt die alte (nur gekürzt).
 - Übernahme in die Indizes: `build_befund.py` (neue Dateien mit Hash-Namen, `d` und `t` neu, `veraltet.json`).
 - **Ergebnis (Stand 2026-12-06.5 / Männer 2026-12-06.3):** Sätze 1.483 von 1.501 neu (18 behalten, weil die neue Fassung schlechter erkannt wurde); Brummen in 507 Wörtern und Silben geschnitten (Dateien mit mindestens 10 ms Brummen: 250 → 13); Töne bei 287 von 625 gemeldeten Wörtern und Silben neu; 196 behalten (keine Fassung erfüllte Regeln und Erkennung zugleich), 142 zurückgestellt (Folgesilbe, siehe oben) und 人 (Frau) bleibt alt, weil die neue Fassung im Hörtest am r rauschte. Frauenindex: zm_009 von 5 auf 3 Wörter (无, 季度, 咬: keine Frauenfassung wurde sicher erkannt), zf_092/zf_007 von 37 auf 24. Männerindex: andere Männerstimmen von 106 auf 76, neu 散, 傻, 弯, 夺. Alle anderen Dateien nur am Ende gekürzt (zusammen 130 Minuten Stille).
+
+## Neue Sätze in einem Durchgang (`pipeline/befund/neue_saetze.py`, seit 10.12.2026)
+
+Für neue Inhalte (zuerst HSK 2) entsteht jede Satzdatei gleich im Stand nach dem Prüfbericht, ohne den Umweg über `build_sentences.py` und `job_sent.py`:
+
+- Fassungen der Reihe nach: bei zf_001 und Satzanfang im 3. Ton zuerst Anlauf „我说，“; dann Komma als Anlauf und ohne Anlauf je Tempo (0,85/0,8/0,9/0,95, Hörtexte der Prüfung ruhiger mit 0,8 zuerst: `--tempi 0.8,0.85,0.9,0.95`); zuletzt Vorsatz „他说，“ mit bis zu drei Würfen.
+- Jede Fassung wie `job_sent.process_raw` (Brummen bei zf_001, Pausen an Satzzeichen, Stille am Ende) und vorn höchstens 50 ms Stille vor dem ersten Laut (ohne Anlauf ließ Kokoro sonst etwa 300 ms stehen).
+- Prüfung wie `build_sentences.judge`; gleich klingende Schreibungen (的/得/地, 他/她) gelten als genau gehört. Was danach nicht stimmt: `--gruendlich --ids …` in einen eigenen Ordner (Komma und vier Vorsätze je Tempo, bis zu vier Würfe).
+- Übernahme: `build_index.py --out <ordner>` (Hauptindex; Männerrollen und Männerzeilen der Prüfung mit `v`) und `build_index_m.py --saetze <ordner>` (Lernsätze und Textfragen `…-q1…` der Männerstimme; Gesprächs- und Podcastzeilen bleiben bei ihren Rollen).
+- `build_index.py` behält seither eigene Silbenaufnahmen und gewählte Quellwörter der Silbentabelle (vorher hätte ein Neubau neun davon auf andere Einsilber umgestellt).
+
+**HSK 2 (Index 2026-12-10.1):** 1.168 Lernsätze und 96 Textfragen in beiden Stimmen, 170 Gesprächs- und Podcastzeilen nach Rolle, 138 Hörtexte des Abschlusstests (Frau/Mann nach `voice` der Aufgabe), zusammen 1.572 Dateien im Hauptindex und 1.261 in `index-m.json`. Geschichten bleiben ohne Ton. 1.476 von 1.572 wurden genau gehört, die übrigen gleich klingend (meist der Name 欣怡 als 心怡/心仪 und 得 als 的). Drei Lernsätze der Männerstimme fehlen absichtlich, dort spricht die Frauenstimme: h2-l09-s18 (星期 wurde in allen Fassungen als 兴起 gehört), h2-l16-s20 (浩然 als 浩冉), h2-l20-s10 (教 jiāo fällt um 3,4 Halbtöne und wird als 叫 gehört).
