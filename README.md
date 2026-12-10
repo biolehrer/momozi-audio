@@ -12,7 +12,7 @@ Die Dateien werden vorab erzeugt; in der App läuft keine KI. Die App lädt `ind
 | `index.json` | Verzeichnis aller Dateien (Format unten) |
 | `hsk1/w/` … `hsk6/w/` | Wörter, je Wort eine Datei, abgelegt in der niedrigsten HSK-Stufe des Wortes |
 | `extra/w/` | Zusatzwörter der Lektionen, die in keiner HSK-Liste stehen (Namen, Orte) |
-| `hsk1/s/` | Lernsätze, je Satz eine durchgehend gesprochene Datei (nicht zusammengesetzt) |
+| `hsk1/s/`, `hsk2/s/` | Lernsätze, Gesprächs- und Podcastzeilen, Hörtexte des Abschlusstests, je Satz eine durchgehend gesprochene Datei (nicht zusammengesetzt) |
 | `pinyin/` | Silbentabelle: Pinyin-Silben in Ton 1–4, soweit es kein passendes Einzelwort gibt |
 | `pipeline/` | Skripte, mit denen alles erzeugt und geprüft wurde |
 | `VERFAHREN.md` | Wie und warum jede Datei so erzeugt wird (für neue Wörter und eine spätere zweite Stimme) |
