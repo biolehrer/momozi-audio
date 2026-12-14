@@ -30,12 +30,22 @@ TRIES = 3
 VORSAETZE = {'woshuo': WOSHUO, 'tashuo': TASHUO, 'tawen': K.pinyin_to_phonemes('ta1 wen4') + ',',
              'nikan': K.pinyin_to_phonemes('ni3 kan4') + ','}
 NORM = str.maketrans({'得': '的', '地': '的', '她': '他', '它': '他'})
+# Den Namen 欣怡 schreibt die Erkennung fast immer gleich klingend anders (心仪, 心怡, 新怡 …). Ohne diese Gleichsetzung
+# probierte jeder Satz mit dem Namen alle Fassungen durch (HSK 3: rund 20 Würfe statt einem).
+NAMES = {'欣怡': ('心仪', '心怡', '新怡', '新仪', '心移', '欣仪', '心宜', '新宜')}
+
+
+def same_sound(heard):
+    for name, alts in NAMES.items():
+        for a in alts:
+            heard = heard.replace(a, name)
+    return heard.translate(NORM)
 
 
 def score(heard, zh):
-    """judge(), dazu gleich klingende Schreibungen (的/得/地, 他/她) als genau gehört"""
+    """judge(), dazu gleich klingende Schreibungen (的/得/地, 他/她, der Name 欣怡) als genau gehört"""
     j = judge(heard, zh)
-    return 2 if j < 2 and judge(heard.translate(NORM), zh.translate(NORM)) == 2 else j
+    return 2 if j < 2 and judge(same_sound(heard), zh.translate(NORM)) == 2 else j
 
 
 def trim_front(seg, times, keep=0.05):
