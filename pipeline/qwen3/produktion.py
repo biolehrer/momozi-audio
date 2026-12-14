@@ -5,7 +5,9 @@ spricht jeden Eintrag, hört ihn mit SenseVoice ab und behält den besten Versuc
 eine Tonverlaufsprüfung (Grundfrequenz in Halbtönen zur Stimmlage). Fortsetzbar: Fertiges steht in ergebnis.jsonl
 und wird beim nächsten Start übersprungen.
 
-    python produktion.py --auftrag auftrag.json --out <ordner> [--sv <SenseVoice-Ordner>] [--bis 09:00] [--herunterfahren]
+    python produktion.py --auftrag auftrag.json --out <ordner> [--stimme frau-g|mann-b] [--sv <SenseVoice-Ordner>] [--bis 09:00] [--herunterfahren]
+
+Ohne Grafikkarte läuft es auf dem Prozessor (gleiche Genauigkeit, nur langsamer).
 
 Ausgabe: <out>/<stimme>/<w|s>/<name>.wav (16 bit, 24 kHz), <out>/ergebnis.jsonl, <out>/fortschritt.json.
 Nichts davon ist schon für die App aufbereitet (Stille, Lautheit, MP3, Index folgen getrennt).
@@ -33,6 +35,7 @@ ap.add_argument("--batch-w", type=int, default=16)
 ap.add_argument("--batch-s", type=int, default=8)
 ap.add_argument("--bis", help="Uhrzeit (HH:MM), zu der aufgehört wird; fortsetzbar")
 ap.add_argument("--herunterfahren", action="store_true", help="Rechner am Ende herunterfahren (Windows)")
+ap.add_argument("--stimme", choices=list(STIMMEN), help="nur diese Stimme")
 ap.add_argument("--limit", type=int, default=0, help="nur so viele Einträge (zum Ausprobieren)")
 a = ap.parse_args()
 
@@ -47,6 +50,8 @@ if os.path.exists(ERG):
     for line in open(ERG, encoding="utf8"):
         r = json.loads(line); done.add((r["k"], r["stimme"]))
 jobs = [j for j in json.load(open(a.auftrag, encoding="utf8")) if (j["k"], j["stimme"]) not in done]
+if a.stimme:
+    jobs = [j for j in jobs if j["stimme"] == a.stimme]
 if a.limit:
     jobs = jobs[:a.limit]
 ende = None
