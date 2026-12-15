@@ -1,6 +1,8 @@
 # momozi-audio
 
-Aussprache für die Lern-App Momozì 2: jedes HSK-Wort (Stufe 1–6) und jeder Lernsatz als eigene MP3-Datei, alle mit derselben Stimme.
+Aussprache für die Lern-App Momozì 2: jedes HSK-Wort (Stufe 1–6) und jeder Lernsatz als eigene MP3-Datei, in einer Frauen- und einer Männerstimme.
+
+**Stimmen seit 15.12.2026:** Frau G (`index.json`) und Mann B (`index-m.json`), erzeugt mit [Qwen3-TTS 1.7B Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base) als Stimmklon einer festen Vorlage (`pipeline/qwen3/vorlagen/`). Sie ersetzen Kokoro für alle Wörter, Lernsätze, Gesprächs- und Podcastzeilen und die Stimmprobe. Was Qwen nicht sicher trifft (66 Mehrfachlesungen, 1 Einsilber), behält die Kokoro-Aufnahme und trägt dann `v`. Die eigenen Silbenaufnahmen der Silbentabelle (`pinyin/`, `pinyin-m/`) sind noch Kokoro. Verfahren: `VERFAHREN.md`, Abschnitt „Hauptstimmen Frau G und Mann B“.
 
 Die Dateien werden vorab erzeugt; in der App läuft keine KI. Die App lädt `index.json` und spielt die Dateien direkt von GitHub Pages:
 `https://biolehrer.github.io/momozi-audio/`
@@ -80,5 +82,6 @@ Sätze werden nur neu erzeugt, wenn sich ihr `spoken`-Text geändert hat.
 
 ## Lizenz und Nennung
 
-Stimme: [Kokoro-82M v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) von hexgrad, Apache-Lizenz 2.0. Hauptstimme `zf_001`; einige wenige Wörter mit den Ausweichstimmen, die in `index.json` unter `voices` stehen.
+Stimmen: [Qwen3-TTS 1.7B Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base) (Qwen-Team, Alibaba), Apache-Lizenz 2.0: Frau G und Mann B.
+Ältere und übrige Aufnahmen: [Kokoro-82M v1.1-zh](https://huggingface.co/hexgrad/Kokoro-82M-v1.1-zh) von hexgrad, Apache-Lizenz 2.0 (`zf_001`, `zm_013` und die Ausweichstimmen, die in den Indizes unter `voices` stehen).
 Die Skripte in `pipeline/` stehen ebenfalls unter Apache 2.0.

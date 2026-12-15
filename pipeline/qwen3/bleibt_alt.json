@@ -1,0 +1,335 @@
+{
+"alt": [
+{
+"k": "不得了|bu4 de2 liao3",
+"grund": "lesung",
+"standard": "bu4 de2 le5"
+},
+{
+"k": "中|zhong4",
+"grund": "lesung",
+"standard": "zhong1"
+},
+{
+"k": "为|wei2",
+"grund": "lesung",
+"standard": "wei4"
+},
+{
+"k": "倒|dao3",
+"grund": "lesung",
+"standard": "dao4"
+},
+{
+"k": "倒是|dao4 shi4",
+"grund": "lesung",
+"standard": "dao3 shi4"
+},
+{
+"k": "倒车|dao3 che1",
+"grund": "lesung",
+"standard": "dao4 che1"
+},
+{
+"k": "冲|chong4",
+"grund": "lesung",
+"standard": "chong1"
+},
+{
+"k": "切|qie1",
+"grund": "lesung",
+"standard": "qie4"
+},
+{
+"k": "划|hua2",
+"grund": "lesung",
+"standard": "hua4"
+},
+{
+"k": "卷|juan4",
+"grund": "lesung",
+"standard": "juan3"
+},
+{
+"k": "只|zhi1",
+"grund": "lesung",
+"standard": "zhi3"
+},
+{
+"k": "吐|tu4",
+"grund": "lesung",
+"standard": "tu3"
+},
+{
+"k": "哦|o4",
+"grund": "lesung",
+"standard": "o2"
+},
+{
+"k": "唉|ai4",
+"grund": "lesung",
+"standard": "ai1"
+},
+{
+"k": "嗯|ng4",
+"grund": "lesung",
+"standard": "n2"
+},
+{
+"k": "地|de5",
+"grund": "lesung",
+"standard": "di4"
+},
+{
+"k": "处|chu3",
+"grund": "lesung",
+"standard": "chu4"
+},
+{
+"k": "大夫|dai4 fu5",
+"grund": "lesung",
+"standard": "da4 fu1"
+},
+{
+"k": "好|hao4",
+"grund": "lesung",
+"standard": "hao3"
+},
+{
+"k": "尽|jin4",
+"grund": "lesung",
+"standard": "jin3"
+},
+{
+"k": "干|gan1",
+"grund": "lesung",
+"standard": "gan4"
+},
+{
+"k": "弹|tan2",
+"grund": "lesung",
+"standard": "dan4"
+},
+{
+"k": "当|dang4",
+"grund": "lesung",
+"standard": "dang1"
+},
+{
+"k": "待|dai1",
+"grund": "lesung",
+"standard": "dai4"
+},
+{
+"k": "得|dei3",
+"grund": "lesung",
+"standard": "de2"
+},
+{
+"k": "扇|shan1",
+"grund": "lesung",
+"standard": "shan4"
+},
+{
+"k": "挣|zheng4",
+"grund": "lesung",
+"standard": "zheng1"
+},
+{
+"k": "撒|sa3",
+"grund": "lesung",
+"standard": "sa1"
+},
+{
+"k": "教|jiao1",
+"grund": "lesung",
+"standard": "jiao4"
+},
+{
+"k": "散|san3",
+"grund": "lesung",
+"standard": "san4"
+},
+{
+"k": "散发|san4 fa1",
+"grund": "lesung",
+"standard": "san4 fa4"
+},
+{
+"k": "数|shu3",
+"grund": "lesung",
+"standard": "shu4"
+},
+{
+"k": "时差|shi2 cha1",
+"grund": "lesung",
+"standard": "shi2 cha4"
+},
+{
+"k": "曲|qu3",
+"grund": "lesung",
+"standard": "qu1"
+},
+{
+"k": "炸|zha2",
+"grund": "lesung",
+"standard": "zha4"
+},
+{
+"k": "照片|zhao4 pian4",
+"grund": "lesung",
+"standard": "zhao4 pian1"
+},
+{
+"k": "用处|yong4 chu4",
+"grund": "lesung",
+"standard": "yong4 chu3"
+},
+{
+"k": "盛|cheng2",
+"grund": "lesung",
+"standard": "sheng4"
+},
+{
+"k": "看|kan1",
+"grund": "lesung",
+"standard": "kan4"
+},
+{
+"k": "看似|kan4 si4",
+"grund": "lesung",
+"standard": "kan4 shi4"
+},
+{
+"k": "着|zhao2",
+"grund": "lesung",
+"standard": "zhe5"
+},
+{
+"k": "种|zhong4",
+"grund": "lesung",
+"standard": "zhong3"
+},
+{
+"k": "空|kong4",
+"grund": "lesung",
+"standard": "kong1"
+},
+{
+"k": "系|ji4",
+"grund": "lesung",
+"standard": "xi4"
+},
+{
+"k": "结|jie1",
+"grund": "lesung",
+"standard": "jie2"
+},
+{
+"k": "结果|jie1 guo3",
+"grund": "lesung",
+"standard": "jie2 guo3"
+},
+{
+"k": "肚子|du4 zi5",
+"grund": "lesung",
+"standard": "du3 zi5"
+},
+{
+"k": "背|bei1",
+"grund": "lesung",
+"standard": "bei4"
+},
+{
+"k": "脏|zang1",
+"grund": "lesung",
+"standard": "zang4"
+},
+{
+"k": "落|la4",
+"grund": "lesung",
+"standard": "luo4"
+},
+{
+"k": "血|xie3",
+"grund": "lesung",
+"standard": "xue4"
+},
+{
+"k": "行|hang2",
+"grund": "lesung",
+"standard": "xing2"
+},
+{
+"k": "视为|shi4 wei2",
+"grund": "lesung",
+"standard": "shi4 wei4"
+},
+{
+"k": "谁|shei2",
+"grund": "lesung",
+"standard": "shui2"
+},
+{
+"k": "调|tiao2",
+"grund": "lesung",
+"standard": "diao4"
+},
+{
+"k": "踏实|ta1 shi5",
+"grund": "lesung",
+"standard": "ta4 shi2"
+},
+{
+"k": "转|zhuan4",
+"grund": "lesung",
+"standard": "zhuan3"
+},
+{
+"k": "转动|zhuan4 dong4",
+"grund": "lesung",
+"standard": "zhuan3 dong4"
+},
+{
+"k": "还|huan2",
+"grund": "lesung",
+"standard": "hai2"
+},
+{
+"k": "重|chong2",
+"grund": "lesung",
+"standard": "zhong4"
+},
+{
+"k": "量|liang2",
+"grund": "lesung",
+"standard": "liang4"
+},
+{
+"k": "铺|pu1",
+"grund": "lesung",
+"standard": "pu4"
+},
+{
+"k": "长|chang2",
+"grund": "lesung",
+"standard": "zhang3"
+},
+{
+"k": "问卷|wen4 juan4",
+"grund": "lesung",
+"standard": "wen4 juan3"
+},
+{
+"k": "露|lou4",
+"grund": "lesung",
+"standard": "lu4"
+},
+{
+"k": "颈椎|jing3 zhui1",
+"grund": "lesung",
+"standard": "jing3 chui2"
+}
+],
+"ohne_inhalt": []
+}
