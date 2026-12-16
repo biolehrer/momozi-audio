@@ -207,7 +207,7 @@ def _bearbeite(wav, j):
     if j['typ'] == 's':
         from pypinyin import lazy_pinyin, Style
         z = han(j['zh']); n = ' '.join(lazy_pinyin(z, style=Style.TONE3, neutral_tone_with_five=True))
-        r['cls'] = classify(z, n, text)
+        r['cls'] = classify(z, n, text); r['p'] = j['p']  # Pinyin des gesprochenen Textes, nicht des alten Index
         # Ende: hörbares Ende in Abspielzeit (100 ms Stille hinten, 46 ms Decoder-Vorlauf vorn)
         r['t'] = wortzeiten(j['p'], j['zh'], han(text), ts, len(y) / sr - 0.1 + 0.046)
     else:
@@ -274,7 +274,7 @@ def main():
         st = 'mann-b' if e.get('v', '').startswith('zm') else 'frau-g'
         r = neu.get((sid, st))
         if r and r.get('t'):
-            s[sid] = {'f': ablegen(r, str(Path(e['f']).parent), stamm(e['f']), e['f']), 'p': e['p'], 'd': r['d'], 't': r['t'],
+            s[sid] = {'f': ablegen(r, str(Path(e['f']).parent), stamm(e['f']), e['f']), 'p': r.get('p', e['p']), 'd': r['d'], 't': r['t'],
                       **({'v': stimme_von({'v': st}, '')} if st != 'frau-g' else {})}
         else: s[sid] = {**e, 'v': stimme_von(e, idx['voice']['name'])}
     # Mann: Wörter (auch die bisher fehlenden), Lernsätze
@@ -289,7 +289,7 @@ def main():
     for sid, e in idm.get('sentences', {}).items():
         r = neu.get((sid, 'mann-b'))
         if r and r.get('t'):
-            sm[sid] = {'f': ablegen(r, str(Path(e['f']).parent), stamm(e['f']), e['f']), 'p': e['p'], 'd': r['d'], 't': r['t']}
+            sm[sid] = {'f': ablegen(r, str(Path(e['f']).parent), stamm(e['f']), e['f']), 'p': r.get('p', e['p']), 'd': r['d'], 't': r['t']}
         else: sm[sid] = {**e, 'v': stimme_von(e, idm['voice']['name'])}
 
     # Silbentabelle: gibt es einen neuen Einsilber mit genau dieser Silbe, verweist die Silbe darauf (niedrigste Stufe

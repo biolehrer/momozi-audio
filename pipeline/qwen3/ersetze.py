@@ -1,0 +1,61 @@
+"""Einzelne Mann-B-Aufnahmen ersetzen, ohne den ganzen Bestand neu aufzubereiten (wie einbau.py, nur für eine Liste).
+
+    python ersetze.py --repo <momozi-audio> --liste <auswahl.jsonl> --version 2026-12-16.1
+
+auswahl.jsonl: je Zeile {"k", "wav"} – Schlüssel wie in auftrag.json (Wort „zh|pinyin“ oder Satz-ID), Stimme Mann B.
+Jede Aufnahme läuft durch einbau._bearbeite (Zuschnitt, Lautstärke, MP3, Gegenhören, Wortzeiten). Ersetzt werden
+Lernsätze und Wörter in index-m.json (samt Silben, die auf das Wort zeigen) und Männerzeilen der Gespräche und Podcasts
+in index.json. Die alte Datei kommt nach veraltet.json. Die Version beider Indizes wird gesetzt.
+"""
+import argparse, datetime, json, re, sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE)); sys.path.insert(0, str(HERE.parent))
+import einbau  # noqa: E402
+
+ap = argparse.ArgumentParser()
+ap.add_argument('--repo', required=True); ap.add_argument('--liste', required=True); ap.add_argument('--version', required=True)
+a = ap.parse_args(); repo = Path(a.repo)
+auftrag = {j['k']: j for j in json.load(open(HERE / 'auftrag.json', encoding='utf8')) if j['stimme'] == 'mann-b'}
+idx = json.loads((repo / 'index.json').read_text(encoding='utf8'))
+idm = json.loads((repo / 'index-m.json').read_text(encoding='utf8'))
+sp = repo / 'veraltet.json'
+stale = json.loads(sp.read_text(encoding='utf8')) if sp.exists() else {}
+today = datetime.date.today().isoformat()
+stamm = lambda f: re.sub(r'\.[0-9a-f]{8}$', '', Path(f).stem)
+
+
+def ablegen(mp3, alt_f):
+    ordner = str(Path(alt_f).parent); p = repo / ordner / f'{stamm(alt_f)}.tmp'
+    p.write_bytes(mp3)
+    f = f'{ordner}/{einbau.hashed(p, stamm(alt_f))}'; p.rename(repo / f)
+    if f != alt_f: stale.setdefault(alt_f, today)
+    return f
+
+
+ersetzt, fehler = [], []
+for l in open(a.liste, encoding='utf8'):
+    e = json.loads(l); j = auftrag[e['k']]
+    r = einbau._bearbeite(e['wav'], j)
+    if r['cls'] not in ('gleich', 'gleiche_lesung') or (j['typ'] == 's' and not r.get('t')):
+        fehler.append((e['k'], r['cls'], r['asr'])); continue
+    if j['typ'] == 'w':
+        alt = idm['words'][e['k']]
+        idm['words'][e['k']] = {'f': ablegen(r['mp3'], alt['f']), 'd': r['d']}
+        for s in idm.get('syllables', {}).values():
+            if s.get('w') == e['k']:
+                s.update({'f': idm['words'][e['k']]['f'], 'd': r['d']}); s.pop('v', None)
+    else:
+        for d_ in (idm['sentences'], idx['sentences']):
+            alt = d_.get(e['k'])
+            if alt and (d_ is idm['sentences'] or alt.get('v') == 'mann-b'):
+                d_[e['k']] = {**alt, 'f': ablegen(r['mp3'], alt['f']), 'p': j['p'], 'd': r['d'], 't': r['t']}
+    ersetzt.append(e['k'])
+
+idx['version'] = idm['version'] = a.version
+idx['variants']['m']['version'] = a.version
+sp.write_text(json.dumps(stale, ensure_ascii=False, indent=0, sort_keys=True), encoding='utf8')
+(repo / 'index.json').write_text(json.dumps(idx, ensure_ascii=False, separators=(',', ':')), encoding='utf8')
+(repo / 'index-m.json').write_text(json.dumps(idm, ensure_ascii=False, separators=(',', ':')), encoding='utf8')
+print(len(ersetzt), 'ersetzt;', len(fehler), 'nicht übernommen:', fehler)
