@@ -50,7 +50,7 @@ for l in open(a.liste, encoding='utf8'):
         for d_ in (idm['sentences'], idx['sentences']):
             alt = d_.get(e['k'])
             if alt and (d_ is idm['sentences'] or alt.get('v') == 'mann-b'):
-                d_[e['k']] = {**alt, 'f': ablegen(r['mp3'], alt['f']), 'd': r['d'], 't': r['t']}
+                d_[e['k']] = {**alt, 'f': ablegen(r['mp3'], alt['f']), 'p': j['p'], 'd': r['d'], 't': r['t']}
     ersetzt.append(e['k'])
 
 idx['version'] = idm['version'] = a.version
