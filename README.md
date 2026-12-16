@@ -2,7 +2,7 @@
 
 Aussprache für die Lern-App Momozì 2: jedes HSK-Wort (Stufe 1–6) und jeder Lernsatz als eigene MP3-Datei, in einer Frauen- und einer Männerstimme.
 
-**Stimmen seit 15.12.2026:** Frau G (`index.json`) und Mann B (`index-m.json`), erzeugt mit [Qwen3-TTS 1.7B Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base) als Stimmklon einer festen Vorlage (`pipeline/qwen3/vorlagen/`). Sie ersetzen Kokoro für alle Wörter, Lernsätze, Gesprächs- und Podcastzeilen und die Stimmprobe. Seit 16.12.2026 auch die 66 Wörter mit mehreren Lesungen (über gleich klingende Zeichen oder Wortpaare); nur 得 děi fehlt in `index-m.json`, dort spielt die App die Frauenstimme. Silben der Silbentabelle verweisen in beiden Stimmen auf das neue Einzelwort, wo es eins gibt; die übrigen eigenen Silbenaufnahmen (`pinyin/`, `pinyin-m/`) sind noch Kokoro und tragen `v`. Verfahren: `VERFAHREN.md`, Abschnitt „Hauptstimmen Frau G und Mann B“.
+**Stimmen seit 15.12.2026:** Frau G (`index.json`) und Mann B (`index-m.json`), erzeugt mit [Qwen3-TTS 1.7B Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base) als Stimmklon einer festen Vorlage (`pipeline/qwen3/vorlagen/`). Sie ersetzen Kokoro für alle Wörter, Lernsätze, Gesprächs- und Podcastzeilen und die Stimmprobe. Seit 16.12.2026 auch die 66 Wörter mit mehreren Lesungen (über gleich klingende Zeichen oder Wortpaare); nur 得 děi fehlt in `index-m.json`, dort spielt die App die Frauenstimme. Silben der Silbentabelle verweisen in beiden Stimmen auf das neue Einzelwort, wo es eins gibt; die übrigen sind seit 16.12.2026 eigene Qwen-Aufnahmen über ein Zeichen gleicher Lesung (Frau 420, Mann 390). Silben ohne bestandene Fassung (Frau 513, Mann 544, meist seltene Silben ohne gebräuchliches Zeichen) sind noch Kokoro und tragen `v`. Verfahren: `VERFAHREN.md`, Abschnitt „Hauptstimmen Frau G und Mann B“.
 
 Die Dateien werden vorab erzeugt; in der App läuft keine KI. Die App lädt `index.json` und spielt die Dateien direkt von GitHub Pages:
 `https://biolehrer.github.io/momozi-audio/`
@@ -50,7 +50,7 @@ Dateien unter `hsk<n>/sm/`), alle 1.671. Die 16, die `build_sentences.py` nicht 
 `pipeline/nachbau_saetze.py` (Einstellungen in `pipeline/nachbau_m.json`, meist mit einem kurzen Vorsatz, der wieder abgeschnitten wird).
 Gesprächs- und Podcastzeilen (h1-cv…, h1-pc…) behalten ihre festen Rollen und stehen nur in `index.json`.
 `variants.m.scope` nennt die enthaltenen Abschnitte (`words sentences syllables`); die App nimmt nur diese.
-Die Silbentabelle der Männerstimme (`syllables` in `index-m.json`, Dateien unter `pinyin-m/`) hat alle 1.640 Silben als eigene Aufnahmen, ohne Verweise auf Wörter.
+Die Silbentabelle der Männerstimme (`syllables` in `index-m.json`, Dateien unter `pinyin-m/`) hat alle 1.640 Silben (eigene Aufnahmen oder Verweise auf Einzelwörter).
 Grundsatz: Jede neue Aufnahme entsteht in beiden Stimmen. Erzeugt mit `pipeline/build_index_m.py` (`--saetze <ordner>`).
 
 Für die Hörprobe beim Umschalten haben `index.json` und `index-m.json` je ein Feld
