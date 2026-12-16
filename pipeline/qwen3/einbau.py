@@ -49,6 +49,9 @@ NAMEN = {'frau-g': 'frau-g', 'mann-b': 'mann-b'}
 han = lambda s: re.sub(r'[^一-鿿]', '', s)
 
 
+WEG = set()
+
+
 def quellen(prod):
     """(k, stimme) -> (wav, Zeile) aus allen Teilläufen, Nachbesserungen zuletzt."""
     q = {}
@@ -67,6 +70,8 @@ def quellen(prod):
             r = json.loads(l)
             if r['entscheid'] == 'bleibt_alt':
                 q.pop((r['k'], r['stimme']), None); alt.add((r['k'], r['stimme']))
+            elif r['entscheid'] == 'weglassen':  # keine brauchbare Fassung: Eintrag fällt weg, die App spielt die andere Stimme
+                q.pop((r['k'], r['stimme']), None); WEG.add((r['k'], r['stimme']))
             else:
                 q[(r['k'], r['stimme'])] = (f"{prod}/nachsitzer/{r['f']}", r)
     return q, alt
@@ -178,11 +183,14 @@ def bearbeite(job):
     key = hashlib.sha1(f"z2|{wav}|{os.path.getmtime(wav)}|{j['k']}|{j['stimme']}|{j.get('p', '')}".encode()).hexdigest()
     cp = f'{CACHE}/{key}'
     if os.path.exists(cp + '.json'):
-        r = json.load(open(cp + '.json', encoding='utf8')); r['mp3'] = open(cp + '.mp3', 'rb').read(); return r
-    r = _bearbeite(wav, j)
-    os.makedirs(CACHE, exist_ok=True)
-    open(cp + '.mp3', 'wb').write(r['mp3'])
-    json.dump({k: v for k, v in r.items() if k != 'mp3'}, open(cp + '.json', 'w', encoding='utf8'), ensure_ascii=False)
+        r = json.load(open(cp + '.json', encoding='utf8')); r['mp3'] = open(cp + '.mp3', 'rb').read()
+    else:
+        r = _bearbeite(wav, j)
+        os.makedirs(CACHE, exist_ok=True)
+        open(cp + '.mp3', 'wb').write(r['mp3'])
+        json.dump({k: v for k, v in r.items() if k != 'mp3'}, open(cp + '.json', 'w', encoding='utf8'), ensure_ascii=False)
+    if 'q' in j:
+        r['q'] = j['q']
     return r
 
 
@@ -213,11 +221,21 @@ def main():
     ap.add_argument('--version', default=datetime.date.today().isoformat() + '.1')
     ap.add_argument('--jobs', type=int, default=os.cpu_count()); ap.add_argument('--limit', type=int, default=0)
     ap.add_argument('--protokoll', default='einbau-protokoll.jsonl')
+    ap.add_argument('--silben', help='silben-auswahl.jsonl: eigene Silbenaufnahmen {k, stimme, f, zeichen, q}')
     ap.add_argument('--probe', help='Ordner mit frau-g.wav und mann-b.wav für die Stimmprobe')
     a = ap.parse_args(); repo = Path(a.repo)
     auftrag = json.load(open(HERE / 'auftrag.json', encoding='utf8'))
     q, alt = quellen(a.prod)
     jobs = [{'wav': q[(j['k'], j['stimme'])][0], 'j': j} for j in auftrag if (j['k'], j['stimme']) in q]
+    # Wörter, die nachträglich dazukamen (Mehrfachlesungen aus bleibt_alt.json): Auftrag aus dem Schlüssel
+    im_auftrag = {(j['k'], j['stimme']) for j in auftrag}
+    jobs += [{'wav': q[(k, st)][0], 'j': {'k': k, 'stimme': st, 'typ': 'w', 'zh': k.split('|')[0], 'n': k.split('|')[1]}}
+             for (k, st) in sorted(q) if (k, st) not in im_auftrag and '|' in k]
+    # Silbentabelle: eigene Aufnahmen über ein Zeichen mit genau dieser Lesung (Schlüssel '§silbe')
+    if a.silben:
+        for l in open(a.silben, encoding='utf8'):
+            r = json.loads(l)
+            jobs.append({'wav': r['f'], 'j': {'k': '§' + r['k'], 'stimme': r['stimme'], 'typ': 'w', 'zh': r['zeichen'], 'n': r['k'], 'q': r['q']}})
     if a.limit: jobs = jobs[:a.limit]
     print(len(jobs), 'Aufnahmen,', len(alt), 'bleiben alt', flush=True)
     neu = {}
@@ -266,7 +284,7 @@ def main():
         if r:
             ref = e['f'] if e else str(Path(idx['words'][k]['f']).parent.parent / 'm' / Path(idx['words'][k]['f']).name)
             wm[k] = {'f': ablegen(r, str(Path(ref).parent), stamm(ref), e and e['f']), 'd': r['d']}
-        elif e: wm[k] = {**e, 'v': stimme_von(e, idm['voice']['name'])}
+        elif e and (k, 'mann-b') not in WEG: wm[k] = {**e, 'v': stimme_von(e, idm['voice']['name'])}
     sm = {}
     for sid, e in idm.get('sentences', {}).items():
         r = neu.get((sid, 'mann-b'))
@@ -274,19 +292,34 @@ def main():
             sm[sid] = {'f': ablegen(r, str(Path(e['f']).parent), stamm(e['f']), e['f']), 'p': r.get('p', e['p']), 'd': r['d'], 't': r['t']}
         else: sm[sid] = {**e, 'v': stimme_von(e, idm['voice']['name'])}
 
-    # Silbentabelle: Verweise auf Einsilber auf die neue Datei umstellen, eigene Silbenaufnahmen behalten ihre Stimme
-    def silben(syl, words, standard):
+    # Silbentabelle: gibt es einen neuen Einsilber mit genau dieser Silbe, verweist die Silbe darauf (niedrigste Stufe
+    # zuerst, wie build_silben.existing); sonst eigene neue Aufnahme (--silben); sonst bleibt die alte Datei mit ihrer Stimme
+    def einsilber(words):
         out = {}
+        for k, e in sorted(words.items(), key=lambda kv: kv[1]['f']):
+            z, n = k.split('|')
+            if len(z) == 1 and 'v' not in e and n[-1] in '1234' and ' ' not in n:
+                out.setdefault(n.lower(), k)
+        return out
+
+    def silben(syl, words, standard, st, ordner):
+        have, out = einsilber(words), {}
         for k, e in syl.items():
-            src = e.get('w')
-            if src in words:
-                out[k] = {x: y for x, y in e.items() if x != 'v'} | {'f': words[src]['f'], 'd': words[src]['d']} | ({'v': words[src]['v']} if 'v' in words[src] else {})
+            r = neu.get(('§' + k, st))
+            if k in have:
+                src = have[k]; out[k] = {'f': words[src]['f'], 'd': words[src]['d'], 'w': src}
+                if 'w' not in e and e['f'] != out[k]['f']: stale.setdefault(e['f'], today)
+            elif r:
+                alt_f = None if 'w' in e else e['f']
+                out[k] = {'f': ablegen(r, ordner, k, alt_f), 'd': r['d'], 'q': r['q']}
+            elif e.get('w') in words:
+                out[k] = {x: y for x, y in e.items() if x != 'v'} | {'f': words[e['w']]['f'], 'd': words[e['w']]['d']} | ({'v': words[e['w']]['v']} if 'v' in words[e['w']] else {})
             else:
                 out[k] = {**e, 'v': stimme_von(e, standard)}
         return out
 
-    syl = silben(idx.get('syllables', {}), w, idx['voice']['name'])
-    sylm = silben(idm.get('syllables', {}), wm, idm['voice']['name'])
+    syl = silben(idx.get('syllables', {}), w, idx['voice']['name'], 'frau-g', 'pinyin')
+    sylm = silben(idm.get('syllables', {}), wm, idm['voice']['name'], 'mann-b', 'pinyin-m')
     for e in list(w.values()) + list(s.values()) + list(syl.values()) + list(wm.values()) + list(sm.values()) + list(sylm.values()):
         if 'v' in e: voices[e['v']] = {'name': e['v'], **(QWEN if e['v'] in NAMEN else KOKORO)}
 
