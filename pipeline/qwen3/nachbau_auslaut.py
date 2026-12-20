@@ -9,7 +9,7 @@ Qwen (vor allem Mann B) lässt den Nasal am Ende einer Äußerung oft fallen, au
 (Probelauf 20.12.2026: 0 von 24 Fassungen von 医院, 看, 面, 店 hatten ihn). Vor einem Konsonanten bleibt er erhalten.
 Darum spricht die Stimme das Wort mit einer Folgesilbe, deren Anlaut an derselben Stelle gebildet wird – nach -n
 „他“ (t), nach -ng „个“ (g) – und der Schnitt fällt in den stillen Verschluss davor (erster 5-ms-Rahmen unter
-−35 dB nach dem Nasal, 12 ms ausgeblendet). Vom Folgewort ist so nichts zu hören. Bei Sätzen steht die Folgesilbe
+−35 dB nach dem Nasal, sonst unter −30 bzw. −25 dB; 12 ms ausgeblendet). Vom Folgewort ist so nichts zu hören. Bei Sätzen steht die Folgesilbe
 vor dem Schlusszeichen. Vorher gibt es Versuche wie in produktion.py ohne Folgesilbe (VERSUCHE_OHNE), weil ein
 ungeschnittener Satz natürlicher endet; bei Wörtern von Mann B keinen (dort half das nie).
 
@@ -57,8 +57,12 @@ def schnitt(w, sr, n_wort, folge):  # n_wort: Pinyin des ganzen Wortes oder Satz
     if k not in sp or k - 1 not in sp:
         return None
     fr = int(sr * 0.005); a = int((sp[k - 1][0] * 0.02 + 0.04) * sr) // fr; b = int((sp[k][0] * 0.02 + 0.04) * sr) // fr
-    grenze = np.abs(w).max() * 10 ** (-35 / 20)
-    cut = next((i * fr for i in range(a, b + 1) if np.sqrt((w[i * fr:(i + 1) * fr] ** 2).mean()) < grenze), None)
+    pegel = [np.sqrt((w[i * fr:(i + 1) * fr] ** 2).mean()) for i in range(a, b + 1)]
+    spitze = np.abs(w).max(); cut = None
+    for db in (35, 30, 25):  # Mann B spricht 他 oft so dicht an, dass der Verschluss nicht ganz still wird
+        cut = next(((a + i) * fr for i, v in enumerate(pegel) if v < spitze * 10 ** (-db / 20)), None)
+        if cut is not None:
+            break
     if cut is None:
         return None
     y = w[:cut].copy(); f = int(sr * 0.012); y[-f:] *= np.linspace(1, 0, f)
