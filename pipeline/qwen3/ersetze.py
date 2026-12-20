@@ -1,11 +1,12 @@
-"""Einzelne Mann-B-Aufnahmen ersetzen, ohne den ganzen Bestand neu aufzubereiten (wie einbau.py, nur für eine Liste).
+"""Einzelne Aufnahmen ersetzen, ohne den ganzen Bestand neu aufzubereiten (wie einbau.py, nur für eine Liste).
 
     python ersetze.py --repo <momozi-audio> --liste <auswahl.jsonl> --version 2026-12-16.1
 
-auswahl.jsonl: je Zeile {"k", "wav"} – Schlüssel wie in auftrag.json (Wort „zh|pinyin“ oder Satz-ID), Stimme Mann B.
-Jede Aufnahme läuft durch einbau._bearbeite (Zuschnitt, Lautstärke, MP3, Gegenhören, Wortzeiten). Ersetzt werden
-Lernsätze und Wörter in index-m.json (samt Silben, die auf das Wort zeigen) und Männerzeilen der Gespräche und Podcasts
-in index.json. Die alte Datei kommt nach veraltet.json. Die Version beider Indizes wird gesetzt.
+auswahl.jsonl: je Zeile {"k", "wav"[, "stimme"]} – Schlüssel wie in auftrag.json (Wort „zh|pinyin“ oder Satz-ID),
+Stimme Mann B, wenn nicht angegeben. Jede Aufnahme läuft durch einbau._bearbeite (Zuschnitt, Lautstärke, MP3,
+Gegenhören, Wortzeiten). Mann B: Lernsätze und Wörter in index-m.json (samt Silben, die auf das Wort zeigen) und
+Männerzeilen der Gespräche und Podcasts in index.json. Frau G: Wörter, Silben und Sätze ohne `v` in index.json.
+Die alte Datei kommt nach veraltet.json. Die Version beider Indizes wird gesetzt.
 """
 import argparse, datetime, json, re, sys
 from pathlib import Path
@@ -17,7 +18,7 @@ import einbau  # noqa: E402
 ap = argparse.ArgumentParser()
 ap.add_argument('--repo', required=True); ap.add_argument('--liste', required=True); ap.add_argument('--version', required=True)
 a = ap.parse_args(); repo = Path(a.repo)
-auftrag = {j['k']: j for j in json.load(open(HERE / 'auftrag.json', encoding='utf8')) if j['stimme'] == 'mann-b'}
+auftrag = {(j['k'], j['stimme']): j for j in json.load(open(HERE / 'auftrag.json', encoding='utf8'))}
 idx = json.loads((repo / 'index.json').read_text(encoding='utf8'))
 idm = json.loads((repo / 'index-m.json').read_text(encoding='utf8'))
 sp = repo / 'veraltet.json'
@@ -36,20 +37,23 @@ def ablegen(mp3, alt_f):
 
 ersetzt, fehler = [], []
 for l in open(a.liste, encoding='utf8'):
-    e = json.loads(l); j = auftrag[e['k']]
+    e = json.loads(l); st = e.get('stimme', 'mann-b')
+    # Wörter, die nachträglich dazukamen (Mehrfachlesungen), stehen nicht im Auftrag: wie in einbau.main aus dem Schlüssel
+    j = auftrag.get((e['k'], st)) or {'k': e['k'], 'stimme': st, 'typ': 'w', 'zh': e['k'].split('|')[0], 'n': e['k'].split('|')[1]}
     r = einbau._bearbeite(e['wav'], j)
+    ix = idm if st == 'mann-b' else idx
     if r['cls'] not in ('gleich', 'gleiche_lesung') or (j['typ'] == 's' and not r.get('t')):
         fehler.append((e['k'], r['cls'], r['asr'])); continue
     if j['typ'] == 'w':
-        alt = idm['words'][e['k']]
-        idm['words'][e['k']] = {'f': ablegen(r['mp3'], alt['f']), 'd': r['d']}
-        for s in idm.get('syllables', {}).values():
+        alt = ix['words'][e['k']]
+        ix['words'][e['k']] = {'f': ablegen(r['mp3'], alt['f']), 'd': r['d']}
+        for s in ix.get('syllables', {}).values():
             if s.get('w') == e['k']:
-                s.update({'f': idm['words'][e['k']]['f'], 'd': r['d']}); s.pop('v', None)
+                s.update({'f': ix['words'][e['k']]['f'], 'd': r['d']}); s.pop('v', None)
     else:
-        for d_ in (idm['sentences'], idx['sentences']):
+        for d_ in ((idm['sentences'], idx['sentences']) if st == 'mann-b' else (idx['sentences'],)):
             alt = d_.get(e['k'])
-            if alt and (d_ is idm['sentences'] or alt.get('v') == 'mann-b'):
+            if alt and (d_ is idm['sentences'] or alt.get('v') == st or (st == 'frau-g' and not alt.get('v'))):
                 d_[e['k']] = {**alt, 'f': ablegen(r['mp3'], alt['f']), 'p': j['p'], 'd': r['d'], 't': r['t']}
     ersetzt.append(e['k'])
 
