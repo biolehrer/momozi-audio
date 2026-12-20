@@ -17,8 +17,9 @@ import einbau  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--repo', required=True); ap.add_argument('--liste', required=True); ap.add_argument('--version', required=True)
+ap.add_argument('--auftrag-zusatz', nargs='*', default=[], help='weitere Auftragsdateien (z. B. aus nachtrag.py) für Sätze, die nicht in auftrag.json stehen')
 a = ap.parse_args(); repo = Path(a.repo)
-auftrag = {(j['k'], j['stimme']): j for j in json.load(open(HERE / 'auftrag.json', encoding='utf8'))}
+auftrag = {(j['k'], j['stimme']): j for f in [HERE / 'auftrag.json', *a.auftrag_zusatz] for j in json.load(open(f, encoding='utf8'))}
 idx = json.loads((repo / 'index.json').read_text(encoding='utf8'))
 idm = json.loads((repo / 'index-m.json').read_text(encoding='utf8'))
 sp = repo / 'veraltet.json'
