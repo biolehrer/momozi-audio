@@ -90,9 +90,9 @@ def erkenner():
 
 
 def atem_am_ende(db, top, laut, s0, e, schwerpunkt):
-    """Letzter Abschnitt s0..e nach >= 150 ms Pause: kurz, leise (Spitze 20 dB unter dem Lautesten) und stimmlos."""
+    """Letzter Abschnitt s0..e nach >= 50 ms Pause: kurz, leise (Spitze 20 dB unter dem Lautesten) und stimmlos."""
     vorher = np.where(laut[:s0])[0]
-    return bool(len(vorher) and s0 - vorher[-1] > 15 and e - s0 < 30 and db[s0:e + 1].max() < top - 20 and
+    return bool(len(vorher) and s0 - vorher[-1] > 5 and e - s0 < 30 and db[s0:e + 1].max() < top - 20 and
                 np.median([schwerpunkt(i) for i in range(s0, e + 1)]) > 2200)
 
 
@@ -125,7 +125,7 @@ def zuschnitt(x, sr):
         a -= 1
     laut = db > top - 35
     e = int(np.where(laut)[0][-1])
-    # letzter Abschnitt nach >= 150 ms Pause, stimmlos und kurz: Atemzug
+    # letzter Abschnitt nach >= 50 ms Pause, stimmlos und kurz: Atemzug
     s0 = e
     while s0 > 0 and laut[s0 - 1]:
         s0 -= 1
